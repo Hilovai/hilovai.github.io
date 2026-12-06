@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hilovai的个人主页</title>
+    <title>Hilovai的博客|首页</title>
     
     <!-- 顶部图标 -->
     <link rel="icon" href="images/hilovai_avatar.webp" type="image/png">
@@ -33,20 +33,20 @@
             background-color: #0f1115;
         }
 
-        /* 第一层：远景雨雾（最底层，模糊） */
+        /* 远景雨 */
         #bg-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1; /* 在背景图之上，但低于前景和内容 */
+            z-index: 1; 
             pointer-events: none;
-            filter: blur(2px); /* 加大模糊度制造雾感 */
+            filter: blur(2px); 
             opacity: 0.7;
         }
 
-        /* 第二层：近景急雨（中间层，清晰锐利） */
+        /* 近景雨*/
         #fg-canvas {
             position: fixed;
             top: 0;
@@ -58,7 +58,7 @@
             filter: blur(0px); 
         }
 
-        /* 第三层：主要内容区（最高层，置于所有雨滴之上） */
+        /* 主要内容区*/
         main {
             flex: 1;
             max-width: 900px;
@@ -69,7 +69,7 @@
             flex-direction: column;
             align-items: center;
             position: relative; 
-            z-index: 3; /* 内容层级最高，不被雨遮挡 */
+            z-index: 3; 
         }
 
         header {
@@ -81,16 +81,16 @@
             width: 120px;
             height: 120px;
             border-radius: 20px;
-            border: 4px solid #e5e7eb; /* 边框变白 */
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); /* 阴影加深 */
+            border: 4px solid #e5e7eb; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); 
             object-fit: cover;
             margin-bottom: 15px;
         }
 
         .welcome-title {
             font-size: 26px;
-            color: #ffffff; /* 标题变白 */
-            text-shadow: 0 2px 10px rgba(0,0,0,0.9); /* 黑色发光阴影防看不清 */
+            color: #ffffff; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9); 
             display: flex;
             align-items: center;
             justify-content: center;
@@ -102,11 +102,11 @@
             display: inline-block;
             width: 6px;
             height: 24px;
-            background: #7a89ff; /* 小色块保留亮色点缀 */
+            background: #7a89ff; 
             border-radius: 4px;
         }
         
-        /* 覆盖一点点 Dark Markdown 的默认边距 */
+       
         .markdown-body {
             background-color: transparent !important;
         }
@@ -115,16 +115,16 @@
             margin-bottom: 0 !important;
         }
 
-        /* 暗黑风毛玻璃文本框 */
+        /* 文本框 */
         .scroll-box {
             width: 100%;
-            background: rgba(20, 20, 20, 0.75); /* 深色半透明 */
+            background: rgba(20, 20, 20, 0.75); 
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-radius: 24px;
             padding: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); /* 深色大阴影 */
-            border: 1px solid rgba(255, 255, 255, 0.08); /* 极细的白色描边，增加质感 */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
             margin-bottom: 20px; 
         }
 
@@ -137,7 +137,7 @@
             text-align: center;
             padding: 16px;
             font-size: 14px;
-            color: #9ca3af; /* 底部文字改浅灰 */
+            color: #9ca3af; 
             text-shadow: 0 1px 4px rgba(0,0,0,0.9);
             position: relative; 
             z-index: 3; 
@@ -153,7 +153,7 @@
     <main>
         <header>
             <img src="images/hilovai_avatar.webp" alt="Hilovai头像" class="avatar">
-            <h1 class="welcome-title">欢迎来到 Hilovai 的个人主页</h1>
+            <h1 class="welcome-title">欢迎来到 Hilovai 的博客</h1>
         </header>
         
         <div class="scroll-box">
@@ -211,17 +211,17 @@
                 this.y = Math.random() * height;
                 
                 if (isForeground) {
-                    // 前景：极细、极长、速度极快、高亮
+                    // 前景
                     this.length = Math.random() * 150 + 120; 
                     this.speed = Math.random() * 50 + 60; 
-                    this.lineWidth = Math.random() * 0.6 + 0.3; // 刀片般细
-                    this.opacity = Math.random() * 0.5 + 0.5; // 提亮
+                    this.lineWidth = Math.random() * 0.6 + 0.3; 
+                    this.opacity = Math.random() * 0.5 + 0.5; 
                 } else {
-                    // 背景：细密、中速、暗淡
+                    // 背景
                     this.length = Math.random() * 50 + 20;
                     this.speed = Math.random() * 15 + 15; 
                     this.lineWidth = Math.random() * 0.8 + 0.5; 
-                    this.opacity = Math.random() * 0.2 + 0.1; // 很暗，配合模糊做雨雾
+                    this.opacity = Math.random() * 0.2 + 0.1; 
                 }
 
                 this.color = `rgba(255, 255, 255, ${this.opacity})`;
@@ -229,7 +229,7 @@
 
             fall() {
                 this.y += this.speed;
-                this.x -= this.speed * 0.25; // 更斜的倾角
+                this.x -= this.speed * 0.25; 
 
                 if (this.y - this.length > height || this.x < -100) {
                     this.y = -this.length;
@@ -250,8 +250,8 @@
         const bgDrops = [];
         const fgDrops = [];
         
-        const bgNum = 600; // 背景雨密集
-        const fgNum = 100; // 前景雨适量
+        const bgNum = 600; // 背景雨
+        const fgNum = 100; // 前景雨
 
         for (let i = 0; i < bgNum; i++) bgDrops.push(new Raindrop(false));
         for (let i = 0; i < fgNum; i++) fgDrops.push(new Raindrop(true));

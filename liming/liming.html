@@ -11,6 +11,7 @@
     --ink:#2a2622;
     --sub:#7c746b;
     --border:rgba(0,0,0,.07);
+    --accent:#8a8078;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%}
@@ -20,13 +21,19 @@
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
+    transition:background 1.2s;
   }
 
-  /* ===== 覆盖层 ===== */
+  /* ============ 固定覆盖层 ============ */
+  #progressBar{
+    position:fixed;top:0;left:0;height:2px;width:0%;
+    background:linear-gradient(90deg,#9a9088,#a8322c);
+    z-index:60;transition:width .35s ease;
+  }
   #vignette{
     position:fixed;inset:0;z-index:40;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 45%,transparent 15%,#000 125%);
-    opacity:0;
+    background:radial-gradient(ellipse at 50% 45%,transparent 12%,#000 128%);
+    opacity:0;transition:opacity .6s;
   }
   #noise{
     position:fixed;top:-50%;left:-50%;width:200%;height:200%;
@@ -44,125 +51,217 @@
     opacity:0;pointer-events:none;transition:opacity .12s;
   }
   #scare svg{
-    height:92vh;max-width:92vw;
-    filter:contrast(1.25) saturate(.55) brightness(.95);
+    height:94vh;max-width:94vw;
+    filter:contrast(1.3) saturate(.5) brightness(.92);
   }
   @keyframes scareShake{
     0%,100%{transform:translate(0,0) scale(1)}
-    10%{transform:translate(-14px,8px) scale(1.06)}
-    25%{transform:translate(10px,-12px) scale(1.02)}
-    40%{transform:translate(-8px,-6px) scale(1.08)}
-    55%{transform:translate(12px,10px) scale(1.03)}
-    70%{transform:translate(-10px,4px) scale(1.05)}
-    85%{transform:translate(6px,-8px) scale(1.01)}
+    10%{transform:translate(-16px,9px) scale(1.07)}
+    25%{transform:translate(12px,-14px) scale(1.02)}
+    40%{transform:translate(-9px,-7px) scale(1.09)}
+    55%{transform:translate(14px,11px) scale(1.03)}
+    70%{transform:translate(-11px,5px) scale(1.06)}
+    85%{transform:translate(7px,-9px) scale(1.01)}
   }
-  #scare.shake svg{animation:scareShake .09s infinite}
+  #scare.shake svg{animation:scareShake .08s infinite}
 
-  #end{
-    position:fixed;inset:0;z-index:110;background:#000;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:30px;opacity:0;pointer-events:none;transition:opacity 2.2s;
+  /* ============ 暗黑界面 ============ */
+  #dark{
+    position:fixed;inset:0;z-index:120;background:#000;
+    opacity:0;pointer-events:none;transition:opacity 2.6s;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
   }
-  #end.on{opacity:1;pointer-events:auto}
-  #end p{color:#6a6462;font-size:15px;letter-spacing:8px;text-indent:8px}
-  #end button{
-    background:transparent;border:1px solid #26221f;color:#5c5652;
-    padding:12px 34px;border-radius:999px;font-size:13px;
+  #dark.on{opacity:1;pointer-events:auto}
+  #dark::before{
+    content:'';position:absolute;width:150vmax;height:150vmax;
+    background:radial-gradient(circle,rgba(110,0,0,.22),transparent 62%);
+    animation:breathe 11s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(.9);opacity:.5}
+    50%{transform:scale(1.12);opacity:1}
+  }
+  #dark::after{
+    content:'';position:absolute;inset:0;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);
+    pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  }
+  .dark-inner{
+    position:relative;z-index:2;
+    max-width:640px;width:88%;
+    text-align:center;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  #darkLines{
+    min-height:340px;width:100%;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:18px;
+  }
+  #darkLines p{
+    color:#8e8680;font-size:clamp(15px,2.4vw,19px);
+    letter-spacing:4px;line-height:1.9;text-indent:4px;
+    opacity:0;animation:lineIn 1.6s forwards;
+    text-shadow:0 0 22px rgba(160,20,20,.32);
+  }
+  #darkLines p.slow{
+    color:#6d6660;letter-spacing:8px;text-indent:8px;
+    font-size:clamp(13px,2vw,15px);
+  }
+  @keyframes lineIn{
+    0%{opacity:0;transform:translateY(14px);filter:blur(5px)}
+    100%{opacity:1;transform:translateY(0);filter:blur(0)}
+  }
+  #darkActions{
+    margin-top:46px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;
+    opacity:0;transition:opacity 1.6s;
+  }
+  #darkActions.on{opacity:1}
+  #darkActions button{
+    background:transparent;border:1px solid #2a2422;color:#5f5852;
+    padding:12px 30px;border-radius:999px;font-size:12.5px;
     letter-spacing:3px;text-indent:3px;cursor:pointer;
-    font-family:inherit;transition:.4s;
+    font-family:inherit;transition:.45s;
   }
-  #end button:hover{border-color:#8a8078;color:#c9c2ba}
+  #darkActions button:hover{border-color:#8a2622;color:#c8b8b4;box-shadow:0 0 22px rgba(140,20,20,.22)}
 
-  /* ===== 页面 ===== */
+  /* ============ 页面 ============ */
   #page{
-    max-width:680px;margin:0 auto;padding:44px 22px 200px;
-    position:relative;z-index:2;will-change:filter;
+    max-width:700px;margin:0 auto;padding:44px 22px 180px;
+    position:relative;z-index:2;
+    filter:var(--pf,none);
+    will-change:filter,transform;
+  }
+  body.final #page{animation:finalShake .11s infinite}
+  @keyframes finalShake{
+    0%{transform:translate(0,0)}
+    25%{transform:translate(-1.6px,1.1px)}
+    50%{transform:translate(1.4px,-1.3px)}
+    75%{transform:translate(-1.1px,-1.5px)}
+    100%{transform:translate(1.3px,1.2px)}
   }
 
   .site-header{
     display:flex;align-items:center;justify-content:space-between;
-    padding-bottom:44px;
+    padding-bottom:40px;
   }
-  .logo{font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--ink);transition:color .4s}
+  .logo{font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--ink);transition:color .5s}
   .logo span{font-weight:400;color:var(--sub);font-size:13px;margin-left:5px}
   nav{display:flex;gap:20px}
-  nav a{color:var(--sub);text-decoration:none;font-size:13.5px;transition:color .4s}
+  nav a{color:var(--sub);text-decoration:none;font-size:13.5px;transition:color .5s}
   nav a:hover{color:var(--ink)}
 
-  .hero{padding:36px 0 52px}
+  .hero{padding:36px 0 44px}
   .hero h1{
     font-size:clamp(32px,7.2vw,44px);
     font-weight:700;letter-spacing:-1px;line-height:1.18;
-    margin-bottom:18px;color:var(--ink);
-    transition:color .6s;
+    margin-bottom:18px;color:var(--ink);transition:color .6s;
   }
   .hero .sub{
-    font-size:15.5px;line-height:1.85;color:var(--sub);max-width:480px;
-    transition:color .4s;
+    font-size:15.5px;line-height:1.85;color:var(--sub);max-width:500px;
+    transition:color .5s;
   }
   .hero .meta{
-    margin-top:26px;font-size:12.5px;color:var(--sub);
-    letter-spacing:.8px;opacity:.9;transition:color .4s;
+    margin-top:24px;font-size:12.5px;color:var(--sub);
+    letter-spacing:.8px;opacity:.9;transition:color .5s;
   }
 
+  .status-row{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin-bottom:36px;
+  }
   #visitor{
     display:flex;align-items:center;gap:9px;
     font-size:12.5px;color:var(--sub);
     padding:9px 15px;border:1px solid var(--border);
-    border-radius:999px;width:fit-content;
-    margin-bottom:34px;opacity:0;transition:opacity .8s,border-color .5s;
+    border-radius:999px;
+    transition:opacity .8s,border-color .6s,color .6s;
   }
-  #visitor.on{opacity:1}
   #visitor b{color:var(--ink);font-weight:600}
   .dot{
     width:6px;height:6px;border-radius:50%;background:#4caf50;
-    animation:pulse 2s infinite;
+    animation:pulse 2s infinite;flex:none;
   }
   @keyframes pulse{
     0%{box-shadow:0 0 0 0 rgba(76,175,80,.55)}
     70%{box-shadow:0 0 0 9px rgba(76,175,80,0)}
     100%{box-shadow:0 0 0 0 rgba(76,175,80,0)}
   }
+  #readStatus{
+    font-size:12.5px;color:var(--sub);letter-spacing:.5px;
+    padding:9px 16px;border:1px solid var(--border);border-radius:999px;
+    transition:color .6s,border-color .6s;
+  }
+  #readStatus b{color:var(--ink);font-weight:600}
 
-  .card{
+  /* ============ 文章 ============ */
+  .post{
     background:var(--card);
     border:1px solid var(--border);
-    border-radius:18px;padding:22px;margin-bottom:16px;
-    transition:background .5s,border-color .5s;
+    border-radius:18px;padding:26px 24px 18px;margin-bottom:18px;
+    transition:background .6s,border-color .6s;
+    position:relative;
   }
-  .card h2{
-    font-size:19px;font-weight:600;margin-bottom:10px;
-    line-height:1.45;color:var(--ink);transition:color .4s;
+  .post-head{margin-bottom:16px}
+  .post h2{
+    font-size:20px;font-weight:600;line-height:1.45;
+    color:var(--ink);transition:color .5s;
   }
-  .card p{font-size:14.5px;line-height:1.8;color:var(--sub);transition:color .4s}
-  .card .time{
-    margin-top:15px;font-size:11.5px;color:var(--sub);opacity:.65;
-    letter-spacing:.5px;transition:color .4s;
+  .post-meta{
+    margin-top:8px;font-size:11.5px;color:var(--sub);
+    letter-spacing:.6px;opacity:.75;transition:color .5s;
   }
-  .thumb{height:110px;border-radius:12px;margin-bottom:18px;opacity:.9;transition:filter .8s,opacity .8s}
-  .t1{background:linear-gradient(135deg,#a9c6da,#dfeaf0)}
-  .t2{background:linear-gradient(135deg,#f2d5b8,#f7e9d8)}
-  .t3{background:linear-gradient(135deg,#c9c2d8,#e8e4ee)}
-  .t4{background:linear-gradient(135deg,#c2d4bf,#e6efe3)}
-  .t5{background:linear-gradient(135deg,#e0c8c2,#f0e0dc)}
-  .t6{background:linear-gradient(135deg,#c8d0e0,#e0e6f0)}
+  .post-body p{
+    font-size:14.8px;line-height:1.95;color:var(--sub);
+    margin-bottom:15px;transition:color .5s;
+  }
+  .post-body p:last-child{margin-bottom:6px}
 
-  .section{margin-top:48px}
+  .ano{transition:color .9s,text-shadow .9s}
+  .ano.creep{
+    color:#b8403a;
+    text-shadow:0 0 14px rgba(190,40,30,.25);
+  }
+  .ano.creep.hot{
+    animation:anoPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes anoPulse{
+    0%,100%{color:#b8403a;text-shadow:0 0 14px rgba(190,40,30,.25)}
+    50%{color:#e0554a;text-shadow:0 0 22px rgba(230,50,40,.55)}
+  }
+
+  .post-foot{
+    display:flex;justify-content:flex-end;
+    padding-top:10px;border-top:1px solid var(--border);
+    transition:border-color .6s;
+  }
+  .read-mark{
+    font-size:11px;color:var(--sub);letter-spacing:2px;opacity:.5;
+    transition:color .5s,opacity .5s;
+  }
+  .read-mark.done{
+    color:#a8322c;opacity:.9;
+  }
+
+  .read-sentinel{height:1px;width:100%}
+
+  /* ============ 其他板块 ============ */
+  .section{margin-top:56px}
   .section-title{
-    font-size:20px;font-weight:600;margin-bottom:16px;
-    color:var(--ink);transition:color .4s;
+    font-size:20px;font-weight:600;margin-bottom:18px;
+    color:var(--ink);transition:color .5s;
   }
   .about-text{
-    font-size:14.5px;line-height:1.9;color:var(--sub);
-    margin-bottom:12px;transition:color .4s;
+    font-size:14.5px;line-height:1.95;color:var(--sub);
+    margin-bottom:14px;transition:color .5s;
   }
 
-  .grid{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-  }
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .ph{
     aspect-ratio:1;border-radius:10px;
-    transition:filter 1.2s,background 1.2s;
+    transition:filter 1.4s,background 1.4s;
   }
   .ph1{background:linear-gradient(135deg,#b8d4e0,#dceef5)}
   .ph2{background:linear-gradient(135deg,#f2d5b8,#f7e9d8)}
@@ -171,63 +270,65 @@
   .ph5{background:linear-gradient(135deg,#e0c8c2,#f0e0dc)}
   .ph6{background:linear-gradient(135deg,#c8d0e0,#e0e6f0)}
 
-  .comment{
-    padding:14px 0;border-bottom:1px solid var(--border);
-  }
+  .comment{padding:15px 0;border-bottom:1px solid var(--border);transition:border-color .6s}
   .comment:last-child{border-bottom:none}
   .c-name{
     font-size:13px;font-weight:600;color:var(--ink);
-    margin-bottom:6px;transition:color .4s;
+    margin-bottom:6px;transition:color .5s;
   }
-  .c-body{
-    font-size:14px;color:var(--sub);line-height:1.7;
-    transition:color .4s;
+  .c-body{font-size:14px;color:var(--sub);line-height:1.75;transition:color .5s}
+
+  .archive-item{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:11px 0;border-bottom:1px solid var(--border);
+    font-size:14px;color:var(--sub);transition:color .5s,border-color .6s;
   }
+  .archive-item span:first-child{color:var(--ink);transition:color .5s}
+  .archive-item span:last-child{opacity:.65;font-size:12.5px;white-space:nowrap}
 
   footer{
-    margin-top:56px;padding-top:28px;
+    margin-top:60px;padding-top:28px;
     border-top:1px solid var(--border);
     font-size:12px;color:var(--sub);opacity:.75;letter-spacing:.5px;
-    transition:color .4s;
+    transition:color .5s,border-color .6s;
   }
-
-  /* ===== 抖动 / 低语 ===== */
-  .unstable{animation:unstable .13s infinite}
-  @keyframes unstable{
-    0%{transform:translate(0,0)}
-    25%{transform:translate(-1.2px,1px)}
-    50%{transform:translate(1.2px,-1px)}
-    75%{transform:translate(-1px,-1.2px)}
-    100%{transform:translate(1px,1.2px)}
+  #finalHint{
+    display:block;margin-top:14px;font-size:12px;
+    color:#a8322c;letter-spacing:3px;opacity:0;transition:opacity 1s;
   }
+  body.final #finalHint{opacity:.9}
 
+  /* ============ 低语 ============ */
   .whisper{
     position:fixed;z-index:30;pointer-events:none;
     font-size:11px;letter-spacing:5px;text-indent:5px;
     color:rgba(190,35,30,.42);
     text-shadow:0 0 12px rgba(220,0,0,.35);
-    animation:whisperFade 3.2s forwards;
+    animation:whisperFade 3.4s forwards;
     font-weight:300;
   }
   @keyframes whisperFade{
     0%{opacity:0;transform:translateY(12px) scale(.94)}
     18%{opacity:1}
-    100%{opacity:0;transform:translateY(-30px) scale(1.06)}
+    100%{opacity:0;transform:translateY(-32px) scale(1.06)}
   }
 
   @media (max-width:520px){
-    nav{gap:14px}
+    nav{gap:14px;flex-wrap:wrap}
     .site-header{flex-direction:column;align-items:flex-start;gap:16px}
     .grid{gap:8px}
+    .post{padding:22px 18px 16px}
   }
 </style>
 </head>
 <body>
 
+<div id="progressBar"></div>
 <div id="vignette"></div>
 <div id="noise"></div>
 <div id="flash"></div>
 
+<!-- ============ 跳脸 ============ -->
 <div id="scare">
   <svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -244,8 +345,8 @@
     <ellipse cx="268" cy="200" rx="56" ry="64" fill="#0b0908" opacity=".96" filter="url(#soft)"/>
     <ellipse cx="132" cy="202" rx="35" ry="44" fill="#000"/>
     <ellipse cx="268" cy="202" rx="35" ry="44" fill="#000"/>
-    <circle cx="143" cy="186" r="6.5" fill="#fff" opacity=".6"/>
-    <circle cx="279" cy="186" r="6.5" fill="#fff" opacity=".6"/>
+    <circle cx="143" cy="186" r="6.5" fill="#fff" opacity=".55"/>
+    <circle cx="279" cy="186" r="6.5" fill="#fff" opacity=".55"/>
     <path d="M200 236 L186 302 Q200 316 214 302 Z" fill="#191412" opacity=".55" filter="url(#soft2)"/>
     <path d="M146 326 Q200 292 254 326 Q248 438 200 456 Q152 438 146 326 Z" fill="#070404"/>
     <g fill="#cbc2b7" opacity=".85">
@@ -267,11 +368,18 @@
   </svg>
 </div>
 
-<div id="end">
-  <p>你还在吗</p>
-  <button id="restart">再 看 一 次</button>
+<!-- ============ 暗黑界面 ============ -->
+<div id="dark">
+  <div class="dark-inner">
+    <div id="darkLines"></div>
+    <div id="darkActions">
+      <button id="btnAgain">重 新 开 始</button>
+      <button id="btnDeeper">再 深 入 一 点</button>
+    </div>
+  </div>
 </div>
 
+<!-- ============ 页面 ============ -->
 <div id="page">
   <header class="site-header">
     <div class="logo">李明<span>的生活笔记</span></div>
@@ -285,57 +393,156 @@
 
   <section class="hero">
     <h1 id="heroTitle">你好，我是李明</h1>
-    <p class="sub" id="heroSub">一个喜欢摄影和咖啡的普通人。这里记录我的日常生活。</p>
+    <p class="sub" id="heroSub">一个喜欢摄影和咖啡的普通人。这里记录我的日常生活，和一些没什么用的想法。</p>
     <div class="meta" id="heroMeta">2024年3月12日 · 星期二 · 晴</div>
   </section>
 
-  <div id="visitor">
-    <span class="dot"></span>
-    <span>当前有 <b id="visitorCount">1</b> 位访客正在浏览</span>
+  <div class="status-row">
+    <div id="visitor">
+      <span class="dot"></span>
+      <span>当前有 <b id="visitorCount">1</b> 位访客正在浏览</span>
+    </div>
+    <div id="readStatus">已读 <b id="readCount">0</b> / <b id="readTotal">8</b> 篇</div>
   </div>
 
   <main>
-    <article class="card">
-      <div class="thumb t1"></div>
-      <h2 id="p1t">周末去了海边</h2>
-      <p id="p1d">海风很舒服，拍了很多照片。回来的路上买了一袋橘子。</p>
-      <div class="time" id="p1m">3月10日 · 4 分钟阅读</div>
+
+    <!-- ===== 文章 1 ===== -->
+    <article class="post" data-art="1">
+      <div class="post-head">
+        <h2>周末去了海边</h2>
+        <div class="post-meta">3月10日 · 4 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>周六下午临时起意，坐了四十分钟公交去了东边的海滩。天气不算好，云压得很低，但人不多，正合我意。我带上相机和一瓶水，什么计划都没有。</p>
+        <p>海水比想象中凉。脱了鞋沿着水线走，浪一遍遍涌上来盖住脚背又退回去。我拍了一些照片，大多是天空和水平线，构图很随意，没什么章法。</p>
+        <p>有个小孩在远处堆沙堡，他妈妈坐在遮阳伞下看手机。除此之外整片沙滩似乎只有我一个人在走动。风把云吹得很慢，天色一点点变暗。</p>
+        <p>日落前我收拾东西准备回去。在公交站旁边的水果摊买了一袋橘子，老板多给了我一个，说是今天最后一个了。<span class="ano" data-lv="2" data-creep="上车的时候，我发现除了司机，后排还坐着一个人，背对着我。">回来的路上我把橘子放在腿上，一颗一颗剥着吃。</span></p>
+        <p>到家已经八点多，洗完澡倒头就睡。那天晚上睡得很好，没有做梦。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="1"></div>
     </article>
 
-    <article class="card">
-      <div class="thumb t2"></div>
-      <h2 id="p2t">关于早起的一点心得</h2>
-      <p id="p2d">早起的秘诀其实很简单：前一晚早点睡。我坚持了一个月，感觉精神好了很多。</p>
-      <div class="time" id="p2m">3月8日 · 3 分钟阅读</div>
+    <!-- ===== 文章 2 ===== -->
+    <article class="post" data-art="2">
+      <div class="post-head">
+        <h2>关于早起的一点心得</h2>
+        <div class="post-meta">3月8日 · 3 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>这半年我一直在尝试早起，动机很简单：想多出一点属于自己的时间。晚上被工作占据，早上那两个小时是唯一能安静读书写字的窗口。</p>
+        <p>一开始很难。闹钟响的时候脑子里全是“再睡五分钟”，结果一睁眼九点半。后来我换了个方法：把手机放到卧室外面，强迫自己起床去关。这个方法有点笨，但确实有效。</p>
+        <p>坚持了大概两周，身体开始适应。七点自然醒，烧水，冲咖啡，坐在窗边看天慢慢亮起来。<span class="ano" data-lv="1" data-creep="有时候我醒来，发现自己在窗边站着，却完全不记得是怎么走过来的。">那段时间我觉得一天被拉长了很多。</span></p>
+        <p>早起的另一个好处是，你会发现自己原来可以处理这么多事情。以前觉得一天不够用，现在反而有余裕。当然也可能只是因为我不再熬夜了。</p>
+        <p>如果你也想试试，我的建议只有一条：前一晚早点睡。别的都是次要的。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="2"></div>
     </article>
 
-    <article class="card">
-      <div class="thumb t3"></div>
-      <h2 id="p3t">新买的相机</h2>
-      <p id="p3d">攒了很久的钱，终于入手了一台二手的胶片机，成像很有味道。</p>
-      <div class="time" id="p3m">3月5日 · 5 分钟阅读</div>
+    <!-- ===== 文章 3 ===== -->
+    <article class="post" data-art="3">
+      <div class="post-head">
+        <h2>新买的相机</h2>
+        <div class="post-meta">3月5日 · 5 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>攒了三个月的钱，终于在一家二手店里淘到一台成色不错的胶片机。老板说这是九十年代的老物件，快门声很好听。我试按了几下，确实比数码相机有分量。</p>
+        <p>第一卷胶卷我拍得很慢，一个周末只按了十二下。全是些无聊的东西：窗台的绿萝、楼下的自行车、便利店门口的猫。拍完之后我把相机放进包里，等了两个星期才去冲扫。</p>
+        <p>冲扫出来的那天我有点失望，曝光有几张不准，构图也乱。但看久了又觉得有种说不出的味道，大概就是大家说的“胶片感”。我把它扫描进电脑，顺手发了一条朋友圈。</p>
+        <p>后来又拍了两卷，渐渐摸到了它的脾气。逆光要加一档，室内尽量别开大光圈。<span class="ano" data-lv="2" data-creep="我翻遍了两卷底片，找不到我拍过的那些照片，却多了十几张我从未见过的房间。">这东西一旦上手就很难放下。</span></p>
+        <p>现在它基本是我的随身机。数码相机放在抽屉里，好久没动了。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="3"></div>
     </article>
 
-    <article class="card">
-      <div class="thumb t4"></div>
-      <h2 id="p4t">楼下的邻居</h2>
-      <p id="p4d">楼下搬来了一对老夫妻，很安静，偶尔会送我一些自己种的菜。</p>
-      <div class="time" id="p4m">3月2日 · 2 分钟阅读</div>
+    <!-- ===== 文章 4 ===== -->
+    <article class="post" data-art="4">
+      <div class="post-head">
+        <h2>楼下的邻居</h2>
+        <div class="post-meta">3月2日 · 3 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>楼下那户人家搬来大概半年了。一对老夫妻，头发都白了，走路很慢。偶尔在楼道里碰到，会点头笑一下，但从没说过话。</p>
+        <p>他们很安静。几乎听不到电视声，也没有吵架声，连开关门都是轻轻的。有时候我甚至怀疑楼下到底有没有住人。</p>
+        <p>上个月开始，门口偶尔会多出一小袋青菜，用报纸包着，很新鲜。我猜是老太太自己种的，就在阳台上。有一次我特意早起，想当面说声谢谢，结果楼道里空空的。<span class="ano" data-lv="1" data-creep="我在门口站了很久，才想起来这栋楼的阳台是封死的，种不了菜。">那袋青菜我洗了炒了，味道很好。</span></p>
+        <p>这周我买了一盒点心想送下去道谢，敲了半天门没人应。问了问隔壁，隔壁说那户房子空了快一年了，一直没租出去，房东也不在这边。</p>
+        <p>那天晚上我回家，门口又放着一袋青菜。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="4"></div>
     </article>
 
-    <article class="card">
-      <div class="thumb t5"></div>
-      <h2 id="p5t">今天冲了一杯咖啡</h2>
-      <p id="p5d">深烘的豆子，加了点牛奶，味道不错。</p>
-      <div class="time" id="p5m">2月28日 · 2 分钟阅读</div>
+    <!-- ===== 文章 5 ===== -->
+    <article class="post" data-art="5">
+      <div class="post-head">
+        <h2>今天冲了一杯咖啡</h2>
+        <div class="post-meta">2月28日 · 2 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>最近迷上手冲。买了个便宜的手磨，每天早上磨十五克豆子，水温控制在九十二度左右，闷蒸三十秒。过程很慢，但慢本身也是一种放松。</p>
+        <p>今天用的是埃塞俄比亚的豆子，浅烘，闻起来有股柑橘味。注水的时候香气一下子涌上来，整个厨房都是。我站在灶台边闻了很久，才舍得倒进杯子里。</p>
+        <p>端到书桌前，一边喝一边看窗外。阳光斜斜地照进来，把杯子照得透亮。<span class="ano" data-lv="2" data-creep="我端起杯子的瞬间，倒影比我慢了半拍才抬手。">那一刻觉得日子也还不错。</span></p>
+        <p>喝到一半突然想起来，这个杯子是去年搬家时朋友送的。搬家之后我们就没怎么联系了，也不知道他现在怎么样。</p>
+        <p>咖啡凉了之后酸味会变重，所以我总是趁热喝完。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="5"></div>
     </article>
 
-    <article class="card">
-      <div class="thumb t6"></div>
-      <h2 id="p6t">傍晚散步</h2>
-      <p id="p6d">沿着河边走了四十分钟，风很凉快。</p>
-      <div class="time" id="p6m">2月25日 · 3 分钟阅读</div>
+    <!-- ===== 文章 6 ===== -->
+    <article class="post" data-art="6">
+      <div class="post-head">
+        <h2>傍晚散步</h2>
+        <div class="post-meta">2月25日 · 4 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>这几年养成了一个习惯，吃完晚饭沿着河边走四十分钟。路线固定，从小区后门出去，过桥，绕到对岸的公园，再从另一座桥回来。走熟了之后，闭着眼都知道哪块地砖是松的。</p>
+        <p>河边的路灯是那种暖黄色的，间距很大，中间有几段很暗。夏天的时候会有很多人在跑步，冬天就只剩零星几个。我喜欢冬天，安静。</p>
+        <p>今天出门有点晚，九点多才动身。河边几乎没人，风从水面吹过来，带着一点腥味。<span class="ano" data-lv="2" data-creep="走到第二盏路灯下面时，我发现自己的脚步声变成了两串。">我走得很慢，什么也没想。</span></p>
+        <p>走到桥中间我停下来，靠着栏杆看了一会儿水。水面黑得像一块布，只有远处几盏灯的倒影在晃。风停了，四周安静得能听见自己的呼吸。</p>
+        <p>回到家锁好门，突然发现自己没有开客厅的灯，但屋子里是亮的。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="6"></div>
     </article>
+
+    <!-- ===== 文章 7 ===== -->
+    <article class="post" data-art="7">
+      <div class="post-head">
+        <h2>整理旧照片</h2>
+        <div class="post-meta">2月20日 · 4 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>周末在家整理硬盘，翻到一个叫“2019”的文件夹。点进去，全是四五年前的照片，很多我都不记得拍过了。时间过得比想象中快。</p>
+        <p>有毕业照，有旅行时的合影，有一堆模糊的夜景。那时候用的还是第一台手机，像素不高，色彩也很奇怪。但正因为这样，反而有点旧电影的感觉。</p>
+        <p>一张一张往下翻，突然有种不真实的感觉。照片里的那些人，有些已经很久没联系了，有些甚至想不起名字。我记得那天的天气，却记不得旁边站的是谁。</p>
+        <p><span class="ano" data-lv="1" data-creep="我一张张放大查看，发现每张照片的角落里都有同一个背影，姿势一模一样。">我把一些重复的照片删掉，只留下几张还看得清的。</span></p>
+        <p>清理完之后硬盘空了不少，但心里反而更堵了。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="7"></div>
+    </article>
+
+    <!-- ===== 文章 8 ===== -->
+    <article class="post" data-art="8">
+      <div class="post-head">
+        <h2>一些近况</h2>
+        <div class="post-meta">2月14日 · 3 分钟阅读</div>
+      </div>
+      <div class="post-body">
+        <p>很久没有更新博客了。这几个月工作很忙，回到家只想躺着，连相机都很少拿起来。有时候打开电脑想写点什么，敲了两行又删掉了。</p>
+        <p>身体还好，偶尔失眠，其他没什么大问题。上个月体检，各项指标都正常。医生说我这个年纪要注意颈椎，别老低头看手机。</p>
+        <p>有时候会想，写这些东西到底有没有人看。后台的访问量一直是个位数，可能大部分是我自己刷的。不过也没关系，本来就不是写给谁看的。</p>
+        <p><span class="ano" data-lv="1" data-creep="我翻了一下前面几篇的发布日期，发现有一篇的署名不是我。">不管怎样，写着总比不写好。</span></p>
+        <p>今天就到这里吧。下次更新不知道是什么时候，祝看到这里的你一切都好。</p>
+      </div>
+      <div class="post-foot"><span class="read-mark">未读</span></div>
+      <div class="read-sentinel" data-art="8"></div>
+    </article>
+
   </main>
 
   <section class="section">
@@ -372,7 +579,22 @@
     </div>
   </section>
 
-  <footer><span id="footerText">© 2024 李明的生活笔记</span></footer>
+  <section class="section">
+    <h2 class="section-title" id="archiveTitle">文章归档</h2>
+    <div class="archive-item"><span>周末去了海边</span><span>3月10日</span></div>
+    <div class="archive-item"><span>关于早起的一点心得</span><span>3月8日</span></div>
+    <div class="archive-item"><span>新买的相机</span><span>3月5日</span></div>
+    <div class="archive-item"><span>楼下的邻居</span><span>3月2日</span></div>
+    <div class="archive-item"><span>今天冲了一杯咖啡</span><span>2月28日</span></div>
+    <div class="archive-item"><span>傍晚散步</span><span>2月25日</span></div>
+    <div class="archive-item"><span>整理旧照片</span><span>2月20日</span></div>
+    <div class="archive-item"><span>一些近况</span><span>2月14日</span></div>
+  </section>
+
+  <footer>
+    <span id="footerText">© 2024 李明的生活笔记</span>
+    <span id="finalHint">不 要 再 往 下 滚 了</span>
+  </footer>
 </div>
 
 <script>
@@ -406,10 +628,17 @@ var noiseEl = $('noise');
 var vignetteEl = $('vignette');
 var flashEl = $('flash');
 var scareEl = $('scare');
-var endEl = $('end');
-var heroTitle = $('heroTitle');
-var visitorEl = $('visitor');
+var darkEl = $('dark');
+var progressBar = $('progressBar');
 var phEls = document.querySelectorAll('.ph');
+
+var TOTAL = 8;
+var readCount = 0;
+var creepLevel = 0;
+var finalPhase = false;
+var scareFired = false;
+var darkShown = false;
+var startTime = Date.now();
 
 /* ================= 噪声纹理 ================= */
 (function buildNoise(){
@@ -446,9 +675,9 @@ function initAudio(){
   var d = noiseBuffer.getChannelData(0);
   for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
 
-  var o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=47;
-  var o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=47.7;
-  var o3 = audioCtx.createOscillator(); o3.type='triangle'; o3.frequency.value=94.3;
+  var o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=46;
+  var o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=46.8;
+  var o3 = audioCtx.createOscillator(); o3.type='triangle'; o3.frequency.value=92.6;
 
   var lp = audioCtx.createBiquadFilter();
   lp.type='lowpass'; lp.frequency.value=210; lp.Q.value=1.8;
@@ -482,140 +711,159 @@ function playScream(){
   var src = audioCtx.createBufferSource();
   src.buffer = noiseBuffer;
   var hp = audioCtx.createBiquadFilter();
-  hp.type='highpass'; hp.frequency.value=420;
+  hp.type='highpass'; hp.frequency.value=400;
   var g1 = audioCtx.createGain();
   g1.gain.setValueAtTime(0.0001,t);
-  g1.gain.linearRampToValueAtTime(0.55,t+0.02);
-  g1.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+  g1.gain.linearRampToValueAtTime(0.6,t+0.02);
+  g1.gain.exponentialRampToValueAtTime(0.0001,t+1.5);
   src.connect(hp); hp.connect(g1); g1.connect(audioCtx.destination);
-  src.start(t); src.stop(t+1.5);
+  src.start(t); src.stop(t+1.6);
 
   var o = audioCtx.createOscillator();
   o.type='sine';
-  o.frequency.setValueAtTime(190,t);
-  o.frequency.exponentialRampToValueAtTime(32,t+0.9);
+  o.frequency.setValueAtTime(200,t);
+  o.frequency.exponentialRampToValueAtTime(30,t+0.95);
   var g2 = audioCtx.createGain();
-  g2.gain.setValueAtTime(0.85,t);
-  g2.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+  g2.gain.setValueAtTime(0.9,t);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+1.15);
   o.connect(g2); g2.connect(audioCtx.destination);
-  o.start(t); o.stop(t+1.2);
+  o.start(t); o.stop(t+1.25);
 
   var o2 = audioCtx.createOscillator();
   o2.type='sawtooth';
-  o2.frequency.setValueAtTime(880,t+0.05);
-  o2.frequency.exponentialRampToValueAtTime(130,t+0.7);
+  o2.frequency.setValueAtTime(900,t+0.05);
+  o2.frequency.exponentialRampToValueAtTime(120,t+0.75);
   var g3 = audioCtx.createGain();
   g3.gain.setValueAtTime(0.0001,t+0.05);
-  g3.gain.linearRampToValueAtTime(0.16,t+0.09);
-  g3.gain.exponentialRampToValueAtTime(0.0001,t+0.85);
+  g3.gain.linearRampToValueAtTime(0.17,t+0.1);
+  g3.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
   o2.connect(g3); g3.connect(audioCtx.destination);
-  o2.start(t+0.05); o2.stop(t+0.9);
+  o2.start(t+0.05); o2.stop(t+0.95);
 }
 
-/* ================= 文本变化表 ================= */
-/* 每条格式：[进度百分比, 文本] —— 阈值分散到更宽的滚动区间，变化更缓慢 */
-var TEXTS = {
-  heroTitle: [
-    [0,  '你好，我是李明'],
-    [52, '你好，我是李明。'],
-    [68, '你好。我是李明。'],
-    [80, '别走'],
-    [90, '看着你']
-  ],
-  heroSub: [
-    [0,  '一个喜欢摄影和咖啡的普通人。这里记录我的日常生活。'],
-    [46, '一个喜欢摄影和咖啡的普通人。'],
-    [66, '一个普通人。'],
-    [80, '这里记录我。'],
-    [90, '我不记得我写过这些。']
-  ],
-  heroMeta: [
-    [0,  '2024年3月12日 · 星期二 · 晴'],
-    [32, '2024年3月12日 · 星期二 · 阴'],
-    [58, '2024年3月12日 · 无'],
-    [76, '他一直在看着 · 星期二'],
-    [88, '你已经在这里了']
-  ],
-  nav1: [[0,'首页'],[82,'别走']],
-  nav2: [[0,'随笔'],[62,'回来'],[82,'回来']],
-  nav3: [[0,'相册'],[84,'找到你了']],
-  nav4: [[0,'关于'],[52,'关于你'],[84,'看着你']],
+/* ================= 阅读检测 ================= */
+var sentinels = document.querySelectorAll('.read-sentinel');
 
-  p1t: [[0,'周末去了海边'],[56,'周末去了海边，水很凉'],[78,'海里有人']],
-  p1d: [[0,'海风很舒服，拍了很多照片。回来的路上买了一袋橘子。'],
-        [56,'海风很舒服，但那天海边只有我一个人。'],
-        [78,'海风很舒服。照片里，水面下有第二个人。']],
-  p1m: [[0,'3月10日 · 4 分钟阅读'],[62,'3月10日 · 你也在那里'],[82,'3月10日 · 别看了']],
+function onArticleRead(artEl){
+  if(!artEl || artEl.dataset.done) return;
+  artEl.dataset.done = '1';
+  readCount++;
 
-  p2t: [[0,'关于早起的一点心得'],[62,'我总是在凌晨三点醒来'],[82,'每天凌晨三点，它站在床尾']],
-  p2d: [[0,'早起的秘诀其实很简单：前一晚早点睡。我坚持了一个月，感觉精神好了很多。'],
-        [62,'早起的秘诀其实很简单：前一晚早点睡。'],
-        [82,'我不敢睁眼。']],
-  p2m: [[0,'3月8日 · 3 分钟阅读'],[62,'3月8日 · 3:00'],[82,'3:00']],
+  var mark = artEl.querySelector('.read-mark');
+  if(mark){ mark.textContent = '已读'; mark.classList.add('done'); }
 
-  p3t: [[0,'新买的相机'],[64,'相机里多了一些照片'],[84,'相册里有 47 张我不认识的照片']],
-  p3d: [[0,'攒了很久的钱，终于入手了一台二手的胶片机，成像很有味道。'],
-        [64,'我从来没有拍过那些照片。'],
-        [84,'每张照片的同一个位置，都站着一个我。']],
-  p3m: [[0,'3月5日 · 5 分钟阅读'],[84,'47 张']],
+  $('readCount').textContent = readCount;
+  progressBar.style.width = (readCount / TOTAL * 100) + '%';
 
-  p4t: [[0,'楼下的邻居'],[50,'楼下的邻居很安静'],[70,'楼下没有人住'],[86,'楼上的脚步声']],
-  p4d: [[0,'楼下搬来了一对老夫妻，很安静，偶尔会送我一些自己种的菜。'],
-        [50,'楼下搬来了一对老夫妻，很安静。'],
-        [70,'楼下没有人住。'],
-        [86,'脚步声停了。']],
-  p4m: [[0,'3月2日 · 2 分钟阅读'],[70,'3月2日'],[86,'现在']],
-
-  p5t: [[0,'今天冲了一杯咖啡'],[60,'今天冲了一杯咖啡，很苦'],[88,'杯子里的倒影不是我']],
-  p5d: [[0,'深烘的豆子，加了点牛奶，味道不错。'],
-        [60,'深烘的豆子，很苦。'],
-        [88,'我抬头，倒影比我慢了一拍。']],
-  p5m: [[0,'2月28日 · 2 分钟阅读'],[88,'2月28日']],
-
-  p6t: [[0,'傍晚散步'],[66,'傍晚散步，路上没有人'],[88,'后面有脚步声']],
-  p6d: [[0,'沿着河边走了四十分钟，风很凉快。'],
-        [66,'沿着河边走了四十分钟。'],
-        [88,'我停下来，脚步声也停了。']],
-  p6m: [[0,'2月25日 · 3 分钟阅读'],[88,'2月25日']],
-
-  aboutTitle: [[0,'关于我'],[82,'关于你']],
-  aboutText1: [[0,'我叫李明，今年 28 岁，在一家小公司做设计。业余时间喜欢拍照、喝咖啡、在河边散步。这个博客记录一些琐碎的日常，没什么特别的。'],
-               [52,'我叫李明，今年 28 岁，在一家小公司做设计。业余时间喜欢拍照、喝咖啡。'],
-               [74,'我叫李明。今年 28 岁。'],
-               [88,'我不确定我今年几岁。']],
-  aboutText2: [[0,'如果你也喜欢这些东西，欢迎留言。不过我不常回复，抱歉。'],
-               [88,'如果你看到这里，请不要回头。']],
-
-  galleryTitle: [[0,'相册'],[84,'相册里的你']],
-  commentsTitle: [[0,'最新留言'],[86,'它们说的话']],
-
-  c1: [[0,'照片拍得真好，下次一起去海边吧。'],[76,'照片拍得真好，下次一起去海边吧。'],[90,'那天海边只有你一个人。']],
-  c2: [[0,'博客很干净，收藏了。']],
-  c3: [[0,'你后面那个人是谁？']],
-
-  footerText: [
-    [0,'© 2024 李明的生活笔记'],
-    [72,'© 2024'],
-    [88,'© 你已经在这里了']
-  ]
-};
-
-var textCache = {};
-function setText(id, txt){
-  if(textCache[id] === txt) return;
-  textCache[id] = txt;
-  var el = $(id);
-  if(el) el.textContent = txt;
+  computeCreepLevel();
 }
 
-function applyTexts(p){
-  for(var id in TEXTS){
-    var list = TEXTS[id];
-    var val = list[0][1];
-    for(var i=0;i<list.length;i++){
-      if(p >= list[i][0]) val = list[i][1];
+function computeCreepLevel(){
+  var lv;
+  if(readCount >= TOTAL) lv = 4;
+  else if(readCount >= 7) lv = 3;
+  else if(readCount >= 5) lv = 2;
+  else if(readCount >= 3) lv = 1;
+  else lv = 0;
+
+  if(lv !== creepLevel){
+    creepLevel = lv;
+    applyCreep(lv);
+  }
+
+  if(readCount >= TOTAL && !finalPhase){
+    enterFinalPhase();
+  }
+}
+
+if('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var art = e.target.closest('.post');
+        onArticleRead(art);
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -22% 0px', threshold: 0 });
+
+  sentinels.forEach(function(s){ io.observe(s); });
+}else{
+  // 降级：滚动时检查
+  window.addEventListener('scroll', function(){
+    sentinels.forEach(function(s){
+      var r = s.getBoundingClientRect();
+      if(r.top < window.innerHeight * 0.78 && !s.dataset.checked){
+        s.dataset.checked = '1';
+        onArticleRead(s.closest('.post'));
+      }
+    });
+  }, {passive:true});
+}
+
+/* ================= 异常文本 ================= */
+var anoEls = Array.prototype.slice.call(document.querySelectorAll('.ano'));
+anoEls.forEach(function(el){
+  el.dataset.normal = el.textContent;
+});
+
+function applyCreep(level){
+  anoEls.forEach(function(el){
+    var lv = parseInt(el.dataset.lv, 10) || 1;
+    if(level >= lv){
+      if(el.textContent !== el.dataset.creep){
+        el.textContent = el.dataset.creep;
+      }
+      el.classList.add('creep');
+      if(level >= 3) el.classList.add('hot');
+    }else{
+      if(el.textContent !== el.dataset.normal){
+        el.textContent = el.dataset.normal;
+      }
+      el.classList.remove('creep');
+      el.classList.remove('hot');
     }
-    setText(id, val);
+  });
+
+  // 其他文本随等级变化
+  if(level >= 1){
+    $('commentsTitle').textContent = level >= 3 ? '它们在说话' : '最新留言';
+  }
+  if(level >= 2){
+    $('galleryTitle').textContent = level >= 3 ? '相册里的你' : '相册';
+    $('c2').textContent = '博客很干净，收藏了。你也是一个人住吗？';
+  }
+  if(level >= 3){
+    $('aboutTitle').textContent = '关于你';
+    $('aboutText1').textContent = '我叫李明，今年 28 岁。我不太确定这些字是不是我写的。如果你正在读，请继续读下去，我需要有人读完。';
+    $('aboutText2').textContent = '你读到哪里了？';
+    $('c1').textContent = '照片拍得真好，下次一起去海边吧。那天海边只有你一个人。';
+    $('c3').textContent = '你后面那个人，还在吗？';
+    $('archiveTitle').textContent = '归档（8 / 8）';
+    $('heroSub').textContent = '这里记录我。我在这里。';
+  }
+  if(level >= 4){
+    $('heroTitle').textContent = '别走';
+    $('heroSub').textContent = '你已经读完了。现在轮到它读你了。';
+    $('footerText').textContent = '© 你已经在这里了';
+  }
+}
+
+/* ================= 相册恐怖化 ================= */
+function updateGallery(t){
+  for(var i=0;i<phEls.length;i++){
+    var el = phEls[i];
+    if(t > 0.02){
+      el.style.filter =
+        'brightness(' + (1 - t*0.9).toFixed(3) + ') ' +
+        'contrast(' + (1 + t*0.3).toFixed(3) + ') ' +
+        'saturate(' + (1 - t*0.85).toFixed(3) + ')';
+      if(t > 0.5){
+        var cx = 32 + i*7, cy = 40 + i*5;
+        el.style.background =
+          'radial-gradient(circle at '+cx+'% '+cy+'%, #4a0d0d 0%, #170707 52%, #000 100%)';
+      }
+    }
   }
 }
 
@@ -630,44 +878,28 @@ function spawnWhisper(){
   el.style.left = (8 + Math.random()*76) + '%';
   el.style.top  = (12 + Math.random()*72) + '%';
   document.body.appendChild(el);
-  setTimeout(function(){ el.remove(); }, 3300);
+  setTimeout(function(){ el.remove(); }, 3500);
 }
 
-/* ================= 相册恐怖化 ================= */
-function updateGallery(p){
-  for(var i=0;i<phEls.length;i++){
-    var el = phEls[i];
-    var threshold = 78 + i * 2;        // 78,80,82,84,86,88
-    var t = smooth(threshold, threshold + 8, p);
-    if(t > 0.01){
-      el.style.filter =
-        'brightness(' + (1 - t*0.92).toFixed(3) + ') ' +
-        'contrast(' + (1 + t*0.35).toFixed(3) + ') ' +
-        'saturate(' + (1 - t*0.85).toFixed(3) + ')';
-      if(t > 0.55){
-        var cx = 35 + i*6, cy = 42 + i*4;
-        el.style.background =
-          'radial-gradient(circle at ' + cx + '% ' + cy + '%, #4a0d0d 0%, #160707 55%, #000 100%)';
-      }
-    }else{
-      el.style.filter = '';
-      el.style.background = '';
-    }
-  }
+/* ================= 最终阶段 ================= */
+function enterFinalPhase(){
+  if(finalPhase) return;
+  finalPhase = true;
+  document.body.classList.add('final');
+
+  // 强制推进视觉
+  vignetteEl.style.opacity = '1';
+  noiseEl.style.opacity = '0.4';
+
+  setTimeout(function(){
+    fireScare();
+  }, 6500);
 }
 
-/* ================= 主循环 ================= */
-var progress = 0;
-var auto = 0;
-var lastT = performance.now();
-var running = true;
-var scareFired = false;
-var endShown = false;
-
+/* ================= 跳脸 ================= */
 function fireScare(){
   if(scareFired) return;
   scareFired = true;
-  running = false;
 
   if(audioCtx && droneGain){
     try{
@@ -685,101 +917,197 @@ function fireScare(){
     scareEl.style.opacity = '1';
     scareEl.classList.add('shake');
     document.title = '找到你了';
-  }, 270);
+  }, 260);
 
   setTimeout(function(){
     scareEl.style.opacity = '0';
-  }, 1700);
+  }, 1750);
 
   setTimeout(function(){
-    flashEl.style.transition = 'opacity 1.6s';
+    flashEl.style.transition = 'opacity 1.8s';
     flashEl.style.opacity = '0';
     scareEl.classList.remove('shake');
-  }, 2200);
+  }, 2250);
 
   setTimeout(function(){
-    if(!endShown){
-      endShown = true;
-      endEl.classList.add('on');
-    }
-  }, 2700);
+    showDark();
+  }, 2900);
 }
 
-function render(p, dt){
-  /* --- 配色：阈值整体后移，过渡更慢 --- */
-  var bgT = smooth(25, 92, p);
-  root.style.setProperty('--bg', css(mixRgb('#f7f4ef','#07060a',bgT)));
-  root.style.setProperty('--card', css(mixRgb('#ffffff','#121016',smooth(35, 90, p))));
-  root.style.setProperty('--ink', css(mixRgb('#2a2622','#c8c0b8',smooth(45, 92, p))));
-  root.style.setProperty('--sub', css(mixRgb('#7c746b','#8b8178',smooth(40, 90, p))));
-  root.style.setProperty('--border', css(mixRgb('#e6e1da','#2a2630',bgT),1));
+/* ================= 暗黑界面 ================= */
+var darkLinesEl = $('darkLines');
+var darkActionsEl = $('darkActions');
 
-  /* --- 页面滤镜 --- */
-  var fT = smooth(40, 92, p);
-  pageEl.style.filter =
-    'contrast(' + (1 + fT*0.28).toFixed(3) + ') ' +
-    'saturate(' + (1 - fT*0.78).toFixed(3) + ') ' +
-    'brightness(' + (1 - fT*0.10).toFixed(3) + ')';
+function typeLines(lines, done){
+  darkLinesEl.innerHTML = '';
+  var i = 0;
 
-  /* --- 噪点 --- */
-  var nT = smooth(35, 90, p);
-  noiseEl.style.opacity = (nT*0.28).toFixed(3);
-  if(nT > 0.01){
+  function next(){
+    if(i >= lines.length){
+      if(done) done();
+      return;
+    }
+    var p = document.createElement('p');
+    p.textContent = lines[i];
+    if(lines[i].length <= 6) p.classList.add('slow');
+    darkLinesEl.appendChild(p);
+    i++;
+    var delay = lines[i-1] === '' ? 900 : (1200 + Math.random()*700);
+    setTimeout(next, delay);
+  }
+  next();
+}
+
+function showDark(){
+  if(darkShown) return;
+  darkShown = true;
+
+  darkEl.classList.add('on');
+
+  var seconds = Math.round((Date.now() - startTime)/1000);
+  var lines = [
+    '你读完了全部八篇。',
+    '可是有一篇，不是你写的。',
+    '',
+    '现在，换它来读你了。',
+    '你在这里停留了 ' + seconds + ' 秒。',
+    '久到足够它记住你的样子。',
+    '',
+    '别回头。',
+    '它已经不在屏幕里了。'
+  ];
+
+  setTimeout(function(){
+    typeLines(lines, function(){
+      darkActionsEl.classList.add('on');
+    });
+  }, 1200);
+}
+
+$('btnAgain').addEventListener('click', function(){
+  location.reload();
+});
+
+$('btnDeeper').addEventListener('click', function(){
+  darkActionsEl.classList.remove('on');
+  darkEl.style.transition = 'opacity .8s';
+
+  // 背景更红
+  darkEl.style.background = '#050000';
+  var before = window.getComputedStyle(darkEl, '::before');
+  // 通过添加类来增强
+  darkEl.style.setProperty('--redBoost', '1');
+
+  var style = document.createElement('style');
+  style.textContent = '#dark::before{background:radial-gradient(circle,rgba(150,0,0,.38),transparent 58%)!important;animation-duration:5s!important}';
+  document.head.appendChild(style);
+
+  setTimeout(function(){
+    var deep = [
+      '你还在。',
+      '很好。',
+      '它喜欢有耐心的读者。',
+      '',
+      '上一次，也有人点到这里。',
+      '他读到了第九篇。',
+      '',
+      '他现在还在读。'
+    ];
+    typeLines(deep, function(){
+      setTimeout(function(){
+        darkLinesEl.innerHTML = '';
+        var last = [
+          '你也要读第九篇吗？',
+          '',
+          '它就在你身后。',
+          '别回头。'
+        ];
+        typeLines(last, function(){
+          // 让它一直停在这里
+        });
+      }, 2600);
+    });
+  }, 700);
+});
+
+/* ================= 主循环 ================= */
+var lastT = performance.now();
+var running = true;
+var curVignette = 0;
+var curNoise = 0;
+
+function render(){
+  var docH = document.documentElement.scrollHeight - window.innerHeight;
+  var scrollP = clamp(window.scrollY / Math.max(1, docH), 0, 1);
+
+  /* ---------- 颜色 ---------- */
+  var lv = creepLevel;
+  var darkBase = Math.max(
+    smooth(0.30, 0.92, scrollP) * 0.55,
+    lv >= 3 ? 0.35 : 0,
+    lv >= 4 ? 0.75 : 0,
+    finalPhase ? 1 : 0
+  );
+  darkBase = clamp(darkBase, 0, 1);
+
+  root.style.setProperty('--bg', css(mixRgb('#f7f4ef','#060508', darkBase)));
+  root.style.setProperty('--card', css(mixRgb('#ffffff','#100e14', clamp(darkBase*1.1,0,1))));
+  root.style.setProperty('--ink', css(mixRgb('#2a2622','#c6beb6', clamp(darkBase*1.2,0,1))));
+  root.style.setProperty('--sub', css(mixRgb('#7c746b','#8a8078', clamp(darkBase*1.1,0,1))));
+  root.style.setProperty('--border', css(mixRgb('#e6e1da','#2a2530', darkBase), 1));
+
+  /* ---------- 页面滤镜 ---------- */
+  var fT = clamp(smooth(0.35, 0.95, scrollP) * 0.7 + (lv>=3?0.35:0) + (finalPhase?0.5:0), 0, 1);
+  pageEl.style.setProperty('--pf',
+    'contrast(' + (1 + fT*0.32).toFixed(3) + ') ' +
+    'saturate(' + (1 - fT*0.85).toFixed(3) + ') ' +
+    'brightness(' + (1 - fT*0.16).toFixed(3) + ')'
+  );
+
+  /* ---------- 暗角 ---------- */
+  var vTarget = clamp(smooth(0.32, 0.95, scrollP) * 0.6 + (lv>=3?0.3:0) + (finalPhase?0.4:0), 0, 1);
+  curVignette += (vTarget - curVignette) * 0.05;
+  vignetteEl.style.opacity = curVignette.toFixed(3);
+
+  /* ---------- 噪点 ---------- */
+  var nTarget = clamp(smooth(0.4, 0.98, scrollP) * 0.26 + (lv>=3?0.12:0) + (finalPhase?0.2:0), 0, 1);
+  curNoise += (nTarget - curNoise) * 0.05;
+  noiseEl.style.opacity = curNoise.toFixed(3);
+  if(curNoise > 0.01){
     noiseEl.style.transform =
-      'translate(' + ((Math.random()-0.5)*52).toFixed(1) + 'px,' +
-                     ((Math.random()-0.5)*52).toFixed(1) + 'px)';
+      'translate(' + ((Math.random()-0.5)*54).toFixed(1) + 'px,' +
+                     ((Math.random()-0.5)*54).toFixed(1) + 'px)';
   }
 
-  /* --- 暗角 --- */
-  vignetteEl.style.opacity = (smooth(30, 92, p)*0.92).toFixed(3);
+  /* ---------- 相册 ---------- */
+  updateGallery(clamp(smooth(0.55, 0.95, scrollP) * 0.5 + (lv>=3?0.4:0) + (finalPhase?0.5:0),0,1));
 
-  /* --- 文本 --- */
-  applyTexts(p);
+  /* ---------- 访客数 ---------- */
+  var counts = [1,1,2,3,5,8,13,21,47,108,404,1313];
+  var idx = clamp(Math.floor(readCount + scrollP*2), 0, counts.length-1);
+  var vc = $('visitorCount');
+  if(vc.textContent !== String(counts[idx])) vc.textContent = String(counts[idx]);
 
-  /* --- 相册 --- */
-  updateGallery(p);
-
-  /* --- 标题异变 --- */
-  if(p > 78){
-    if(!heroTitle.classList.contains('unstable')) heroTitle.classList.add('unstable');
-  }else{
-    heroTitle.classList.remove('unstable');
-  }
-  if(p > 82){
-    var redT = smooth(82, 95, p);
-    heroTitle.style.color = css(mixRgb('#c8c0b8','#c0271f',redT));
-  }else{
-    heroTitle.style.color = '';
-  }
-
-  /* --- 访客数：变化更慢、更分散 --- */
-  if(p > 20){
-    visitorEl.classList.add('on');
-    var counts = [1,1,2,3,5,8,13,21,47,108,404,1313];
-    var idx = clamp(Math.floor((p-20)/7),0,counts.length-1);
-    setText('visitorCount', String(counts[idx]));
-  }
-
-  /* --- 低语：更稀少、更淡 --- */
-  if(p > 74){
-    lastWhisper -= dt;
+  /* ---------- 低语 ---------- */
+  if(lv >= 3 || finalPhase){
+    lastWhisper -= 0.016;
     if(lastWhisper <= 0){
-      lastWhisper = 2.0 + Math.random()*2.5;
+      lastWhisper = 1.4 + Math.random()*2.0;
       spawnWhisper();
     }
   }
 
-  /* --- 标题栏 --- */
-  if(p > 88) document.title = '找到你了';
-  else if(p > 76) document.title = '别走';
-  else if(p > 62) document.title = '……';
+  /* ---------- 标题 ---------- */
+  if(finalPhase) document.title = '别读了';
+  else if(lv >= 3) document.title = '……';
   else document.title = '李明的生活笔记';
 
-  /* --- 音频 --- */
+  /* ---------- 音频 ---------- */
   if(audioCtx && droneGain){
-    var cutoff = 1 - smooth(88, 93, p);
-    var dTarget = smooth(28, 88, p) * 0.10 * cutoff;
-    var hTarget = smooth(42, 88, p) * 0.032 * cutoff;
+    var boost = finalPhase ? 1 : (lv>=3 ? 0.8 : (lv>=2 ? 0.5 : (lv>=1 ? 0.25 : 0)));
+    var base = smooth(0.25, 0.95, scrollP);
+    var dTarget = clamp(base*0.10 + boost*0.06, 0, 0.16);
+    var hTarget = clamp(base*0.030 + boost*0.020, 0, 0.05);
     try{
       if(Math.abs(dTarget-lastDrone) > 0.004){
         droneGain.gain.setTargetAtTime(dTarget, audioCtx.currentTime, 0.5);
@@ -792,42 +1120,28 @@ function render(p, dt){
     }catch(e){}
   }
 
-  /* --- 跳吓 --- */
-  if(p >= 92) fireScare();
+  /* ---------- 最终阶段触发跳脸 ---------- */
+  if(finalPhase && !scareFired && scrollP > 0.985){
+    fireScare();
+  }
 }
 
 function tick(now){
-  var dt = Math.min((now - lastT)/1000, 0.1);
   lastT = now;
-
   if(running){
-    /* 自动推进极慢：不滚动几乎不变 */
-    auto += dt * 0.35;
-
-    var scrollMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    var scrollP = clamp(window.scrollY / scrollMax, 0, 1);
-
-    /* 滚动是主驱动：滚到底 = 100% */
-    var desired = Math.max(auto, scrollP * 100);
-    if(desired > auto) auto = desired;
-
-    /* 平滑追赶，但不会瞬间跳变 */
-    progress = Math.min(100, progress + clamp(auto - progress, 0, dt*20));
-    render(progress, dt);
+    render();
+  }else{
+    // 跳脸后停止渲染但保持暗角/噪点
+    if(!scareFired) render();
   }
-
   requestAnimationFrame(tick);
 }
 
-requestAnimationFrame(function(t){
-  lastT = t;
-  requestAnimationFrame(tick);
-});
+requestAnimationFrame(tick);
 
-/* ================= 重来 ================= */
-$('restart').addEventListener('click', function(){
-  location.reload();
-});
+/* ================= 初始化 ================= */
+$('readCount').textContent = '0';
+$('readTotal').textContent = String(TOTAL);
 
 })();
 </script>
