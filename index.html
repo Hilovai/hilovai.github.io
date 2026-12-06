@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hilovai的个人主页</title>
-    <link rel="stylesheet" href="styles.css">
-     <style>
+    
+    <!--顶部图标-->
+    <link rel="icon" href="images/hilovai_avatar.png" type="image/png">
+
+    <style>
         * {
             margin: 0;
             padding: 0;
@@ -14,56 +17,144 @@
 
         body {
             min-height: 100vh;
-             display: flex;
-             flex-direction: column;
-             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            background: #f7f8fa;
+            display: flex;
+            flex-direction: column;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
             color: #333;
+            
+            /*设置背景图*/
+            background-image: url('images/raining.png');
+            background-size: cover;      /* 让背景图铺满屏幕 */
+            background-position: center; /* 背景图居中 */
+            background-attachment: fixed;/* 背景图固定，不随滚动条滚动 */
         }
 
-        
         main {
             flex: 1;
-            max-width: 900px;
+            max-width: 800px; /* 稍微收窄一点，让滚动框看起来更精致 */
             margin: 0 auto;
-            padding: 60px 20px;
+            padding: 40px 20px;
             width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* 让子元素水平居中 */
         }
 
-    
+        header {
+            text-align: center;
+            margin-bottom: 30px; /* 和下面的框拉开距离 */
+        }
+
+        /* 头像 */
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px; /* 改成正圆形更好看，如果不喜欢改回 20px */
+            border: 4px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        /* 标题 */
+        .welcome-title {
+            font-size: 26px;
+            color: #fff; /* 文字改成白色，在背景图上更清晰 */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); /* 加点文字阴影防止背景太亮看不清 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .welcome-title::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 24px;
+            background: #ff7a7a;
+            border-radius: 4px;
+        }
+
+        /* 2. 圆角矩形可滚动框 */
+        .scroll-box {
+            width: 100%;
+            height: 80vh; /* 高度占屏幕高度的比例 */
+            /* 纯白半透明背景，加上毛玻璃效果 */
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 24px; /* 大圆角 */
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15); /* 漂亮的阴影 */
+            
+            /* 开启内部滚动 */
+            overflow-y: auto;
+            
+            /* 为了兼容 Firefox 的滚动条样式 */
+            scrollbar-width: thin;
+            scrollbar-color: #ccc transparent;
+        }
+
+        /* 滚动条美化  */
+        .scroll-box::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scroll-box::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 10px;
+        }
+        .scroll-box::-webkit-scrollbar-thumb:hover {
+            background-color: #999;
+        }
+
+        /* 框里面的文字排版 */
+        .scroll-box p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #444;
+        }
+
         footer {
             text-align: center;
-            padding: 24px 16px;
+            padding: 16px;
             font-size: 14px;
-            color: #888;
-            border-top: 1px solid #e5e5e5;
-     }
-
-        footer a {
-            color: #888;
-            text-decoration: none;
+            color: #fff; /* 底部文字也改白色 */
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
         }
-
-        footer a:hover {
-           color: #333;
-        }
-  </style>
-
+    </style>
 </head>
 <body>
     <main>
         <header>
-            <center>
-                <img src="images/Hilovai_avater.png" alt="Hilovai头像" width="150" height="150">
-                <h1>欢迎来到Hilovai的个人主页</h1>
-            </center>
+            <img src="images/hilovai_avatar.png" alt="Hilovai头像" class="avatar">
+            <h1 class="welcome-title">欢迎来到 Hilovai 的个人主页</h1>
         </header>
+        
+        <!-- 这里就是那个可滚动的圆角矩形框 -->
+        <div class="scroll-box">
+            <p>你好！这里是框里的内容。</p>
+            <p>你可以在这里写上你的自我介绍、最近在做什么、喜欢的动漫、或者各种碎碎念。</p>
+            <p>因为我给这个框设置了固定的高度（屏幕的50%）和 <code>overflow-y: auto;</code> 属性，所以只要里面的内容多，就会出现滚动条。</p>
+            <p>你可以多复制几行文字看看效果：</p>
+            <p>测试文字 1...</p>
+            <p>测试文字 2...</p>
+            <p>测试文字 3...</p>
+            <p>测试文字 4...</p>
+            <p>测试文字 5...</p>
+            <p>测试文字 6...</p>
+            <p>测试文字 7...</p>
+            <p>测试文字 8...</p>
+            <p>测试文字 9...</p>
+            <p>滑到底啦！</p>
+        </div>
     </main>
 
-    <center>
-        <footer>
-                <p>&copy; 2026 Hilovai. 保留所有权利。</p>
-        </footer>
-    </center>
+    <footer>
+        <p>&copy; 2026 Hilovai. 保留所有权利。</p>
+    </footer>
 </body>
 </html>
