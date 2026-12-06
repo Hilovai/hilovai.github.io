@@ -206,6 +206,9 @@
                 this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`;
 
                 this.width = Math.random() * 1.3 + 0.5;
+
+                 this.speed = Math.random() * 8 + 10; // 速度在 10~18 之间
+                this.width = this.speed / 15; 
             }
 
             fall() {
