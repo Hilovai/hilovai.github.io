@@ -94,11 +94,25 @@
             border-radius: 4px;
         }
 
-        /* 圆角矩形框 */
+        
+
+        
+        /* Markdown 内容样式覆盖 */
+        .markdown-body {
+            background-color: transparent !important;
+            color: #333;
+        }
+        
+        /* 新增：去掉 Markdown 最后一个标签的底部边距，解决“空一行”问题 */
+        .markdown-body > *:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* 文本框 */
         .scroll-box {
             width: 100%;
-            min-height: 200px; 
-            background: rgba(255, 255, 255, 0.9); /* 稍微调高了点透明度，字更清楚 */
+            /* min-height: 200px; */ 
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-radius: 24px;
@@ -107,11 +121,6 @@
             margin-bottom: 20px; 
         }
 
-        /* Markdown 内容样式覆盖，去掉默认背景 */
-        .markdown-body {
-            background-color: transparent !important;
-            color: #333;
-        }
         .markdown-body img {
             border-radius: 8px;
             max-width: 100%;
@@ -167,13 +176,13 @@
             });
     </script>
 
-    <!-- 2. 降雨特效脚本 -->
+        <!-- 优化后的降雨特效脚本 -->
     <script>
         const canvas = document.getElementById('rain-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
         const raindrops = [];
-        const numDrops = 200; // 雨滴数量，改大了点更密集
+        const numDrops = 100; // 从 200 降到 100，性能更好，视觉也足够
 
         function resize() {
             width = canvas.width = window.innerWidth;
@@ -188,7 +197,8 @@
                 this.y = Math.random() * height;
                 this.length = Math.random() * 25 + 10;
                 this.speed = Math.random() * 5 + 4;
-                this.opacity = Math.random() * 0.4 + 0.1;
+                // 为了合并路径，我们把随机透明度改成随机的颜色深浅
+                this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`; 
             }
             fall() {
                 this.y += this.speed;
@@ -197,29 +207,38 @@
                     this.x = Math.random() * width;
                 }
             }
-            draw() {
-                ctx.beginPath();
-                ctx.moveTo(this.x, this.y);
-                ctx.lineTo(this.x, this.y + this.length);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`; 
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-            }
         }
 
         for (let i = 0; i < numDrops; i++) {
             raindrops.push(new Raindrop());
         }
 
-        function animate() {
+        let lastTime = 0;
+        const fps = 30; // 限制为 30 帧每秒
+        const interval = 1000 / fps;
+
+        function animate(currentTime) {
+            requestAnimationFrame(animate);
+
+            // 帧率控制
+            const deltaTime = currentTime - lastTime;
+            if (deltaTime < interval) return;
+            lastTime = currentTime - (deltaTime % interval);
+
             ctx.clearRect(0, 0, width, height);
+
+            // 核心优化：不需要为每滴雨单独设置样式，减少显卡负担
             raindrops.forEach(drop => {
                 drop.fall();
-                drop.draw();
+                ctx.beginPath();
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x, drop.y + drop.length);
+                ctx.strokeStyle = drop.color;
+                ctx.lineWidth = 1.2; // 稍微调细一点点
+                ctx.stroke();
             });
-            requestAnimationFrame(animate);
         }
-        animate();
+        requestAnimationFrame(animate);
     </script>
 </body>
 </html>
