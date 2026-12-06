@@ -128,113 +128,99 @@
             color: #fff; /* 底部文字也改白色 */
             text-shadow: 0 1px 3px rgba(0,0,0,0.6);
         }
+                /* 降雨画布样式 */
+        #rain-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1; /* 放在背景图之上，内容之下。如果被背景挡住了改成 1，并给 main 加 position: relative; z-index: 2; */
+            pointer-events: none; /* 让鼠标点击穿透，不影响你选中文字 */
+        }
     </style>
+
+        <!-- 读取并渲染 content.md -->
+    <script>
+        fetch('content.md')
+            .then(response => response.text())
+            .then(text => {
+                document.getElementById('md-content').innerHTML = marked.parse(text);
+            })
+            .catch(error => console.error('加载 Markdown 失败:', error));
+    </script>
+        <!-- 降雨特效脚本 -->
+    <script>
+        const canvas = document.getElementById('rain-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const raindrops = [];
+        const numDrops = 150; // 雨滴数量，觉得少可以调大
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Raindrop {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.length = Math.random() * 20 + 10; // 雨丝长度
+                this.speed = Math.random() * 4 + 3;    // 下落速度
+                this.opacity = Math.random() * 0.3 + 0.1; // 透明度
+            }
+            fall() {
+                this.y += this.speed;
+                // 如果掉出屏幕，重置到顶部
+                if (this.y > height) {
+                    this.y = -this.length;
+                    this.x = Math.random() * width;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x, this.y + this.length);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`; // 白色雨丝
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        // 初始化雨滴
+        for (let i = 0; i < numDrops; i++) {
+            raindrops.push(new Raindrop());
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            raindrops.forEach(drop => {
+                drop.fall();
+                drop.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
 </head>
 <body>
+     <canvas id="rain-canvas"></canvas><!--降雨画布-->
     <main>
         <header>
             <img src="images/hilovai_avatar.webp" alt="Hilovai头像" class="avatar">
             <h1 class="welcome-title">欢迎来到 Hilovai 的个人主页</h1>
         </header>
         
-        <!-- 这里就是那个可滚动的圆角矩形框 -->
+        <!-- 这里就是那个可滚动的圆角矩形框
         <div class="scroll-box">
-            <p>你好！这里是框里的内容。</p>
-            <p>你可以在这里写上你的自我介绍、最近在做什么、喜欢的动漫、或者各种碎碎念。</p>
-            <p>因为我给这个框设置了固定的高度（屏幕的50%）和 <code>overflow-y: auto;</code> 属性，所以只要里面的内容多，就会出现滚动条。</p>
-            <p>你可以多复制几行文字看看效果：</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>测试文字 1...</p>
-            <p>测试文字 2...</p>
-            <p>测试文字 3...</p>
-            <p>测试文字 4...</p>
-            <p>测试文字 5...</p>
-            <p>测试文字 6...</p>
-            <p>测试文字 7...</p>
-            <p>测试文字 8...</p>
-            <p>测试文字 9...</p>
-            <p>滑到底啦！</p>
+            
         </div>
+        -->
     </main>
 
     <footer>
