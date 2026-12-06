@@ -43,6 +43,7 @@
             height: 100vh;
             z-index: 1; /* 改到 1，浮在背景上 */
             pointer-events: none;
+            filter: blur(0.5px);
         }
 
         main {
@@ -182,7 +183,7 @@
         const ctx = canvas.getContext('2d');
         let width, height;
         const raindrops = [];
-        const numDrops = 100; // 从 200 降到 100，性能更好，视觉也足够
+        const numDrops = 200; //雨滴数量
 
         function resize() {
             width = canvas.width = window.innerWidth;
@@ -195,14 +196,19 @@
             constructor() {
                 this.x = Math.random() * width;
                 this.y = Math.random() * height;
-                this.length = Math.random() * 25 + 10;
-                this.speed = Math.random() * 5 + 4;
-                // 为了合并路径，我们把随机透明度改成随机的颜色深浅
-                this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`; 
+
+                // 拉长雨丝（30~80）
+                this.length = Math.random() * 50 + 30;
+
+                // 提高下落速度（10~18）
+                this.speed = Math.random() * 8 + 10;
+
+                this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`;
             }
+
             fall() {
                 this.y += this.speed;
-                if (this.y > height) {
+                if (this.y - this.length > height) {
                     this.y = -this.length;
                     this.x = Math.random() * width;
                 }
@@ -227,7 +233,7 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            // 核心优化：不需要为每滴雨单独设置样式，减少显卡负担
+            //不需要为每滴雨单独设置样式，减少显卡负担
             raindrops.forEach(drop => {
                 drop.fall();
                 ctx.beginPath();
