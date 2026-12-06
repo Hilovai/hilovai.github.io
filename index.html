@@ -8,9 +8,9 @@
     <!-- 顶部图标 -->
     <link rel="icon" href="images/hilovai_avatar.webp" type="image/png">
     
-    <!-- 引入 Markdown 解析库和配套样式 -->
+    <!-- 引入 Markdown 解析库，样式换成暗黑版 -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-dark.min.css">
 
     <style>
         * {
@@ -24,40 +24,41 @@
             display: flex;
             flex-direction: column;
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            color: #333;
             
+            /* 设置背景图与深色兜底 */
             background-image: url('images/raining.webp');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            background-color: #1a202c;
+            background-color: #0f1115;
         }
 
-        /* 背景雨层：模糊、在内容后面 */
+        /* 第一层：远景雨雾（最底层，模糊） */
         #bg-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1; 
+            z-index: 1; /* 在背景图之上，但低于前景和内容 */
             pointer-events: none;
-            filter: blur(1px); /* 背景雨模糊效果 */
-            opacity: 0.6;
+            filter: blur(2px); /* 加大模糊度制造雾感 */
+            opacity: 0.7;
         }
 
-        /* 前景雨层：清晰、在内容前面 */
+        /* 第二层：近景急雨（中间层，清晰锐利） */
         #fg-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 3; /* 层级比 main 高，浮在文字上面 */
+            z-index: 2; /* 压在前景雨后面，但高于背景雨 */
             pointer-events: none;
-            filter: blur(0px); /* 清晰 */
+            filter: blur(0px); 
         }
 
+        /* 第三层：主要内容区（最高层，置于所有雨滴之上） */
         main {
             flex: 1;
             max-width: 900px;
@@ -68,7 +69,7 @@
             flex-direction: column;
             align-items: center;
             position: relative; 
-            z-index: 2; /* 内容在背景雨之上，前景雨之下 */
+            z-index: 3; /* 内容层级最高，不被雨遮挡 */
         }
 
         header {
@@ -80,16 +81,16 @@
             width: 120px;
             height: 120px;
             border-radius: 20px;
-            border: 4px solid #000000;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 4px solid #e5e7eb; /* 边框变白 */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); /* 阴影加深 */
             object-fit: cover;
             margin-bottom: 15px;
         }
 
         .welcome-title {
             font-size: 26px;
-            color: #000000;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            color: #ffffff; /* 标题变白 */
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9); /* 黑色发光阴影防看不清 */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -101,27 +102,29 @@
             display: inline-block;
             width: 6px;
             height: 24px;
-            background: #7a89ff;
+            background: #7a89ff; /* 小色块保留亮色点缀 */
             border-radius: 4px;
         }
         
+        /* 覆盖一点点 Dark Markdown 的默认边距 */
         .markdown-body {
             background-color: transparent !important;
-            color: #333;
         }
         
         .markdown-body > *:last-child {
             margin-bottom: 0 !important;
         }
 
+        /* 暗黑风毛玻璃文本框 */
         .scroll-box {
             width: 100%;
-            background: rgba(32, 32, 32, 0.9);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(20, 20, 20, 0.75); /* 深色半透明 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-radius: 24px;
             padding: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); /* 深色大阴影 */
+            border: 1px solid rgba(255, 255, 255, 0.08); /* 极细的白色描边，增加质感 */
             margin-bottom: 20px; 
         }
 
@@ -134,10 +137,10 @@
             text-align: center;
             padding: 16px;
             font-size: 14px;
-            color: #000000;
-            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.8);
+            color: #9ca3af; /* 底部文字改浅灰 */
+            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
             position: relative; 
-            z-index: 4; /* 确保底部文字不被前景雨完全遮挡 */
+            z-index: 3; 
         }
     </style>
 </head>
@@ -176,13 +179,12 @@
             })
             .catch(error => {
                 console.error('加载 Markdown 失败:', error);
-                document.getElementById('md-content').innerHTML = '<p style="color:red;">Markdown 加载失败，请确保 content.md 文件和 index.html 在同一目录下。</p>';
+                document.getElementById('md-content').innerHTML = '<p style="color:#f87171;">Markdown 加载失败，请确保 content.md 文件和 index.html 在同一目录下。</p>';
             });
     </script>
 
     <!-- 2. 双层降雨特效脚本 -->
     <script>
-        // 获取两个画布
         const bgCanvas = document.getElementById('bg-canvas');
         const fgCanvas = document.getElementById('fg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
@@ -194,7 +196,6 @@
             width = window.innerWidth;
             height = window.innerHeight;
             
-            // 两个画布尺寸保持一致
             bgCanvas.width = width;
             bgCanvas.height = height;
             fgCanvas.width = width;
@@ -203,7 +204,6 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // 雨滴类
         class Raindrop {
             constructor(isForeground) {
                 this.isForeground = isForeground;
@@ -211,17 +211,17 @@
                 this.y = Math.random() * height;
                 
                 if (isForeground) {
-                    // 前景：大、快、稀疏、长
+                    // 前景：极细、极长、速度极快、高亮
                     this.length = Math.random() * 150 + 120; 
-                    this.speed = Math.random() * 40 + 60; // 极快
-                    this.lineWidth = Math.random() * 0.8 + 0.5; // 粗细
-                    this.opacity = Math.random() * 0.4 + 0.4; // 清晰
+                    this.speed = Math.random() * 50 + 60; 
+                    this.lineWidth = Math.random() * 0.6 + 0.3; // 刀片般细
+                    this.opacity = Math.random() * 0.5 + 0.5; // 提亮
                 } else {
-                    // 背景：中、较快、密集、短
-                    this.length = Math.random() * 40 + 20;
+                    // 背景：细密、中速、暗淡
+                    this.length = Math.random() * 50 + 20;
                     this.speed = Math.random() * 15 + 15; 
-                    this.lineWidth = Math.random() * 0.8 + 0.5; // 粗细
-                    this.opacity = Math.random() * 0.4 + 0.2; // 透明
+                    this.lineWidth = Math.random() * 0.8 + 0.5; 
+                    this.opacity = Math.random() * 0.2 + 0.1; // 很暗，配合模糊做雨雾
                 }
 
                 this.color = `rgba(255, 255, 255, ${this.opacity})`;
@@ -229,33 +229,29 @@
 
             fall() {
                 this.y += this.speed;
-                // 配合倾斜的角度，让 x 坐标也稍微往左偏移
-                this.x -= this.speed * 0.2; 
+                this.x -= this.speed * 0.25; // 更斜的倾角
 
-                // 离开屏幕后重置
-                if (this.y - this.length > height || this.x < -50) {
+                if (this.y - this.length > height || this.x < -100) {
                     this.y = -this.length;
-                    this.x = Math.random() * (width + 100); // 稍微加大X的范围，防止左边空缺
+                    this.x = Math.random() * (width + 200); 
                 }
             }
 
             draw(ctx) {
                 ctx.beginPath();
                 ctx.moveTo(this.x, this.y);
-                // 倾斜的雨丝，X轴偏移量与速度挂钩
-                ctx.lineTo(this.x - this.length * 0.2, this.y + this.length);
+                ctx.lineTo(this.x - this.length * 0.25, this.y + this.length);
                 ctx.strokeStyle = this.color;
                 ctx.lineWidth = this.lineWidth; 
                 ctx.stroke();
             }
         }
 
-        // 初始化两层雨滴数组
         const bgDrops = [];
         const fgDrops = [];
         
-        const bgNum = 500; // 背景雨密集
-        const fgNum = 150;  // 前景雨稀疏
+        const bgNum = 600; // 背景雨密集
+        const fgNum = 100; // 前景雨适量
 
         for (let i = 0; i < bgNum; i++) bgDrops.push(new Raindrop(false));
         for (let i = 0; i < fgNum; i++) fgDrops.push(new Raindrop(true));
@@ -271,17 +267,14 @@
             if (deltaTime < interval) return;
             lastTime = currentTime - (deltaTime % interval);
 
-            // 清空画布
             bgCtx.clearRect(0, 0, width, height);
             fgCtx.clearRect(0, 0, width, height);
 
-            // 画背景雨
             bgDrops.forEach(drop => {
                 drop.fall();
                 drop.draw(bgCtx);
             });
 
-            // 画前景雨
             fgDrops.forEach(drop => {
                 drop.fall();
                 drop.draw(fgCtx);
