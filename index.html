@@ -3,20 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><img src="images/Hilovai_avater"> Hilovai的个人主页</title>
+    <title> Hilovai的个人主页</title>
     <link rel="stylesheet" href="styles.css">
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+             display: flex;
+             flex-direction: column;
+             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: #f7f8fa;
+            color: #333;
+        }
+
+        
+        main {
+            flex: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            width: 100%;
+        }
+
+    
+        footer {
+            text-align: center;
+            padding: 24px 16px;
+            font-size: 14px;
+            color: #888;
+            border-top: 1px solid #e5e5e5;
+     }
+
+        footer a {
+            color: #888;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+           color: #333;
+        }
+  </style>
 
 </head>
 <body>
-    <header>
-        <center>
-            <h1>欢迎来到Hilovai的个人主页</h1>
-        </center>
-    </header>
-   
+    <main>
+        <header>
+            <center>
+                <img src="images/Hilovai_avater">
+                <h1>欢迎来到Hilovai的个人主页</h1>
+            </center>
+        </header>
+    </main>
+    
     <center>
         <footer>
-            <
                 <p>&copy; 2026 Hilovai. 保留所有权利。</p>
         </footer>
     </center>
