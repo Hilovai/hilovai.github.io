@@ -75,7 +75,7 @@
 
   /* ===== 页面 ===== */
   #page{
-    max-width:680px;margin:0 auto;padding:44px 22px 220px;
+    max-width:680px;margin:0 auto;padding:44px 22px 200px;
     position:relative;z-index:2;will-change:filter;
   }
 
@@ -83,10 +83,10 @@
     display:flex;align-items:center;justify-content:space-between;
     padding-bottom:44px;
   }
-  .logo{font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--ink)}
+  .logo{font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--ink);transition:color .4s}
   .logo span{font-weight:400;color:var(--sub);font-size:13px;margin-left:5px}
   nav{display:flex;gap:20px}
-  nav a{color:var(--sub);text-decoration:none;font-size:13.5px;transition:color .3s}
+  nav a{color:var(--sub);text-decoration:none;font-size:13.5px;transition:color .4s}
   nav a:hover{color:var(--ink)}
 
   .hero{padding:36px 0 52px}
@@ -94,14 +94,15 @@
     font-size:clamp(32px,7.2vw,44px);
     font-weight:700;letter-spacing:-1px;line-height:1.18;
     margin-bottom:18px;color:var(--ink);
+    transition:color .6s;
   }
   .hero .sub{
     font-size:15.5px;line-height:1.85;color:var(--sub);max-width:480px;
-    transition:color .3s;
+    transition:color .4s;
   }
   .hero .meta{
     margin-top:26px;font-size:12.5px;color:var(--sub);
-    letter-spacing:.8px;opacity:.9;
+    letter-spacing:.8px;opacity:.9;transition:color .4s;
   }
 
   #visitor{
@@ -109,7 +110,7 @@
     font-size:12.5px;color:var(--sub);
     padding:9px 15px;border:1px solid var(--border);
     border-radius:999px;width:fit-content;
-    margin-bottom:34px;opacity:0;transition:opacity .8s;
+    margin-bottom:34px;opacity:0;transition:opacity .8s,border-color .5s;
   }
   #visitor.on{opacity:1}
   #visitor b{color:var(--ink);font-weight:600}
@@ -127,27 +128,67 @@
     background:var(--card);
     border:1px solid var(--border);
     border-radius:18px;padding:22px;margin-bottom:16px;
-    transition:background .3s,border-color .3s;
+    transition:background .5s,border-color .5s;
   }
   .card h2{
     font-size:19px;font-weight:600;margin-bottom:10px;
-    line-height:1.45;color:var(--ink);
+    line-height:1.45;color:var(--ink);transition:color .4s;
   }
-  .card p{font-size:14.5px;line-height:1.8;color:var(--sub)}
+  .card p{font-size:14.5px;line-height:1.8;color:var(--sub);transition:color .4s}
   .card .time{
     margin-top:15px;font-size:11.5px;color:var(--sub);opacity:.65;
-    letter-spacing:.5px;
+    letter-spacing:.5px;transition:color .4s;
   }
-  .thumb{height:110px;border-radius:12px;margin-bottom:18px;opacity:.9}
+  .thumb{height:110px;border-radius:12px;margin-bottom:18px;opacity:.9;transition:filter .8s,opacity .8s}
   .t1{background:linear-gradient(135deg,#a9c6da,#dfeaf0)}
   .t2{background:linear-gradient(135deg,#f2d5b8,#f7e9d8)}
   .t3{background:linear-gradient(135deg,#c9c2d8,#e8e4ee)}
   .t4{background:linear-gradient(135deg,#c2d4bf,#e6efe3)}
+  .t5{background:linear-gradient(135deg,#e0c8c2,#f0e0dc)}
+  .t6{background:linear-gradient(135deg,#c8d0e0,#e0e6f0)}
+
+  .section{margin-top:48px}
+  .section-title{
+    font-size:20px;font-weight:600;margin-bottom:16px;
+    color:var(--ink);transition:color .4s;
+  }
+  .about-text{
+    font-size:14.5px;line-height:1.9;color:var(--sub);
+    margin-bottom:12px;transition:color .4s;
+  }
+
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  }
+  .ph{
+    aspect-ratio:1;border-radius:10px;
+    transition:filter 1.2s,background 1.2s;
+  }
+  .ph1{background:linear-gradient(135deg,#b8d4e0,#dceef5)}
+  .ph2{background:linear-gradient(135deg,#f2d5b8,#f7e9d8)}
+  .ph3{background:linear-gradient(135deg,#c9c2d8,#e8e4ee)}
+  .ph4{background:linear-gradient(135deg,#c2d4bf,#e6efe3)}
+  .ph5{background:linear-gradient(135deg,#e0c8c2,#f0e0dc)}
+  .ph6{background:linear-gradient(135deg,#c8d0e0,#e0e6f0)}
+
+  .comment{
+    padding:14px 0;border-bottom:1px solid var(--border);
+  }
+  .comment:last-child{border-bottom:none}
+  .c-name{
+    font-size:13px;font-weight:600;color:var(--ink);
+    margin-bottom:6px;transition:color .4s;
+  }
+  .c-body{
+    font-size:14px;color:var(--sub);line-height:1.7;
+    transition:color .4s;
+  }
 
   footer{
-    margin-top:54px;padding-top:28px;
+    margin-top:56px;padding-top:28px;
     border-top:1px solid var(--border);
     font-size:12px;color:var(--sub);opacity:.75;letter-spacing:.5px;
+    transition:color .4s;
   }
 
   /* ===== 抖动 / 低语 ===== */
@@ -162,10 +203,10 @@
 
   .whisper{
     position:fixed;z-index:30;pointer-events:none;
-    font-size:13px;letter-spacing:7px;text-indent:7px;
-    color:rgba(190,35,30,.6);
-    text-shadow:0 0 14px rgba(220,0,0,.5);
-    animation:whisperFade 2.6s forwards;
+    font-size:11px;letter-spacing:5px;text-indent:5px;
+    color:rgba(190,35,30,.42);
+    text-shadow:0 0 12px rgba(220,0,0,.35);
+    animation:whisperFade 3.2s forwards;
     font-weight:300;
   }
   @keyframes whisperFade{
@@ -177,6 +218,7 @@
   @media (max-width:520px){
     nav{gap:14px}
     .site-header{flex-direction:column;align-items:flex-start;gap:16px}
+    .grid{gap:8px}
   }
 </style>
 </head>
@@ -197,27 +239,15 @@
       <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
       <filter id="soft2"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>
-
-    <!-- 头颅 -->
     <ellipse cx="200" cy="252" rx="148" ry="206" fill="url(#sk)"/>
-
-    <!-- 眼窝 -->
     <ellipse cx="132" cy="200" rx="56" ry="64" fill="#0b0908" opacity=".96" filter="url(#soft)"/>
     <ellipse cx="268" cy="200" rx="56" ry="64" fill="#0b0908" opacity=".96" filter="url(#soft)"/>
-    <!-- 眼球 -->
     <ellipse cx="132" cy="202" rx="35" ry="44" fill="#000"/>
     <ellipse cx="268" cy="202" rx="35" ry="44" fill="#000"/>
-    <!-- 高光 -->
     <circle cx="143" cy="186" r="6.5" fill="#fff" opacity=".6"/>
     <circle cx="279" cy="186" r="6.5" fill="#fff" opacity=".6"/>
-
-    <!-- 鼻 -->
     <path d="M200 236 L186 302 Q200 316 214 302 Z" fill="#191412" opacity=".55" filter="url(#soft2)"/>
-
-    <!-- 嘴 -->
-    <path d="M146 326 Q200 292 254 326 Q248 438 200 456 Q152 438 146 326 Z"
-          fill="#070404"/>
-    <!-- 上齿 -->
+    <path d="M146 326 Q200 292 254 326 Q248 438 200 456 Q152 438 146 326 Z" fill="#070404"/>
     <g fill="#cbc2b7" opacity=".85">
       <path d="M158 330 h15 v26 q-7 4 -15 0 z"/>
       <path d="M176 327 h15 v30 q-7 4 -15 0 z"/>
@@ -225,19 +255,14 @@
       <path d="M212 327 h15 v30 q-7 4 -15 0 z"/>
       <path d="M230 330 h15 v26 q-7 4 -15 0 z"/>
     </g>
-    <!-- 下齿 -->
     <g fill="#b8afa4" opacity=".6">
       <path d="M172 442 h14 v-22 q-7 -4 -14 0 z"/>
       <path d="M190 447 h14 v-25 q-7 -4 -14 0 z"/>
       <path d="M208 447 h14 v-25 q-7 -4 -14 0 z"/>
       <path d="M226 442 h14 v-22 q-7 -4 -14 0 z"/>
     </g>
-
-    <!-- 裂纹 -->
-    <path d="M96 118 L112 158 L98 186" stroke="#241c18" stroke-width="2.4"
-          fill="none" opacity=".55" filter="url(#soft2)"/>
-    <path d="M300 130 L286 172 L302 200" stroke="#241c18" stroke-width="2.4"
-          fill="none" opacity=".55" filter="url(#soft2)"/>
+    <path d="M96 118 L112 158 L98 186" stroke="#241c18" stroke-width="2.4" fill="none" opacity=".55" filter="url(#soft2)"/>
+    <path d="M300 130 L286 172 L302 200" stroke="#241c18" stroke-width="2.4" fill="none" opacity=".55" filter="url(#soft2)"/>
     <path d="M200 40 L200 96" stroke="#1d1714" stroke-width="2" fill="none" opacity=".4"/>
   </svg>
 </div>
@@ -297,7 +322,55 @@
       <p id="p4d">楼下搬来了一对老夫妻，很安静，偶尔会送我一些自己种的菜。</p>
       <div class="time" id="p4m">3月2日 · 2 分钟阅读</div>
     </article>
+
+    <article class="card">
+      <div class="thumb t5"></div>
+      <h2 id="p5t">今天冲了一杯咖啡</h2>
+      <p id="p5d">深烘的豆子，加了点牛奶，味道不错。</p>
+      <div class="time" id="p5m">2月28日 · 2 分钟阅读</div>
+    </article>
+
+    <article class="card">
+      <div class="thumb t6"></div>
+      <h2 id="p6t">傍晚散步</h2>
+      <p id="p6d">沿着河边走了四十分钟，风很凉快。</p>
+      <div class="time" id="p6m">2月25日 · 3 分钟阅读</div>
+    </article>
   </main>
+
+  <section class="section">
+    <h2 class="section-title" id="aboutTitle">关于我</h2>
+    <p class="about-text" id="aboutText1">我叫李明，今年 28 岁，在一家小公司做设计。业余时间喜欢拍照、喝咖啡、在河边散步。这个博客记录一些琐碎的日常，没什么特别的。</p>
+    <p class="about-text" id="aboutText2">如果你也喜欢这些东西，欢迎留言。不过我不常回复，抱歉。</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title" id="galleryTitle">相册</h2>
+    <div class="grid">
+      <div class="ph ph1"></div>
+      <div class="ph ph2"></div>
+      <div class="ph ph3"></div>
+      <div class="ph ph4"></div>
+      <div class="ph ph5"></div>
+      <div class="ph ph6"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title" id="commentsTitle">最新留言</h2>
+    <div class="comment">
+      <div class="c-name">小王</div>
+      <div class="c-body" id="c1">照片拍得真好，下次一起去海边吧。</div>
+    </div>
+    <div class="comment">
+      <div class="c-name">一个路过的网友</div>
+      <div class="c-body" id="c2">博客很干净，收藏了。</div>
+    </div>
+    <div class="comment">
+      <div class="c-name">匿名</div>
+      <div class="c-body" id="c3">你后面那个人是谁？</div>
+    </div>
+  </section>
 
   <footer><span id="footerText">© 2024 李明的生活笔记</span></footer>
 </div>
@@ -336,6 +409,7 @@ var scareEl = $('scare');
 var endEl = $('end');
 var heroTitle = $('heroTitle');
 var visitorEl = $('visitor');
+var phEls = document.querySelectorAll('.ph');
 
 /* ================= 噪声纹理 ================= */
 (function buildNoise(){
@@ -372,7 +446,6 @@ function initAudio(){
   var d = noiseBuffer.getChannelData(0);
   for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
 
-  // 低频嗡鸣
   var o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=47;
   var o2 = audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=47.7;
   var o3 = audioCtx.createOscillator(); o3.type='triangle'; o3.frequency.value=94.3;
@@ -388,7 +461,6 @@ function initAudio(){
   droneGain.connect(audioCtx.destination);
   o1.start(); o2.start(); o3.start();
 
-  // 静电
   var ns = audioCtx.createBufferSource();
   ns.buffer = noiseBuffer; ns.loop = true;
   var bp = audioCtx.createBiquadFilter();
@@ -407,7 +479,6 @@ function playScream(){
   if(!audioCtx) return;
   var t = audioCtx.currentTime;
 
-  // 高频噪声爆发
   var src = audioCtx.createBufferSource();
   src.buffer = noiseBuffer;
   var hp = audioCtx.createBiquadFilter();
@@ -419,7 +490,6 @@ function playScream(){
   src.connect(hp); hp.connect(g1); g1.connect(audioCtx.destination);
   src.start(t); src.stop(t+1.5);
 
-  // 低频冲击
   var o = audioCtx.createOscillator();
   o.type='sine';
   o.frequency.setValueAtTime(190,t);
@@ -430,7 +500,6 @@ function playScream(){
   o.connect(g2); g2.connect(audioCtx.destination);
   o.start(t); o.stop(t+1.2);
 
-  // 刺耳中频
   var o2 = audioCtx.createOscillator();
   o2.type='sawtooth';
   o2.frequency.setValueAtTime(880,t+0.05);
@@ -444,67 +513,90 @@ function playScream(){
 }
 
 /* ================= 文本变化表 ================= */
+/* 每条格式：[进度百分比, 文本] —— 阈值分散到更宽的滚动区间，变化更缓慢 */
 var TEXTS = {
   heroTitle: [
-    [0,'你好，我是李明'],
-    [46,'你好，我是李明。'],
-    [58,'你好，我是李明。我们见过。'],
-    [70,'别走'],
-    [82,'看着你']
+    [0,  '你好，我是李明'],
+    [52, '你好，我是李明。'],
+    [68, '你好。我是李明。'],
+    [80, '别走'],
+    [90, '看着你']
   ],
   heroSub: [
-    [0,'一个喜欢摄影和咖啡的普通人。这里记录我的日常生活。'],
-    [44,'一个喜欢摄影和咖啡的普通人。这里记录我的日常。'],
-    [56,'一个喜欢摄影的普通人。这里记录我。'],
-    [68,'我在这里记录。我在这里。我在这里。'],
-    [80,'我不记得我写过这些。']
+    [0,  '一个喜欢摄影和咖啡的普通人。这里记录我的日常生活。'],
+    [46, '一个喜欢摄影和咖啡的普通人。'],
+    [66, '一个普通人。'],
+    [80, '这里记录我。'],
+    [90, '我不记得我写过这些。']
   ],
   heroMeta: [
-    [0,'2024年3月12日 · 星期二 · 晴'],
-    [14,'2024年3月12日 · 星期二 · 阴'],
-    [26,'2024年3月12日 · 星期二 · 无'],
-    [38,'2019年11月4日 · 星期一 · 无'],
-    [50,'他一直在看着 · 星期二'],
-    [64,'你在这里待了 3 分钟'],
-    [76,'你已经在这里了']
+    [0,  '2024年3月12日 · 星期二 · 晴'],
+    [32, '2024年3月12日 · 星期二 · 阴'],
+    [58, '2024年3月12日 · 无'],
+    [76, '他一直在看着 · 星期二'],
+    [88, '你已经在这里了']
   ],
-  nav1: [[0,'首页'],[70,'别走']],
-  nav2: [[0,'随笔'],[50,'回来'],[70,'回来']],
-  nav3: [[0,'相册'],[50,'相册里的你'],[70,'找到你了']],
-  nav4: [[0,'关于'],[34,'关于你'],[70,'看着你']],
+  nav1: [[0,'首页'],[82,'别走']],
+  nav2: [[0,'随笔'],[62,'回来'],[82,'回来']],
+  nav3: [[0,'相册'],[84,'找到你了']],
+  nav4: [[0,'关于'],[52,'关于你'],[84,'看着你']],
 
-  p1t: [[0,'周末去了海边'],[38,'周末去了海边，水很凉'],[54,'海里有人'],[72,'它在水里']],
+  p1t: [[0,'周末去了海边'],[56,'周末去了海边，水很凉'],[78,'海里有人']],
   p1d: [[0,'海风很舒服，拍了很多照片。回来的路上买了一袋橘子。'],
-        [38,'海风很舒服，但那天海边只有我一个人。'],
-        [54,'可我那天没有去海边。'],
-        [72,'照片里，水面下有第二个人。']],
-  p1m: [[0,'3月10日 · 4 分钟阅读'],[38,'3月10日 · 你也在那里'],[72,'3月10日 · 别看了']],
+        [56,'海风很舒服，但那天海边只有我一个人。'],
+        [78,'海风很舒服。照片里，水面下有第二个人。']],
+  p1m: [[0,'3月10日 · 4 分钟阅读'],[62,'3月10日 · 你也在那里'],[82,'3月10日 · 别看了']],
 
-  p2t: [[0,'关于早起的一点心得'],[56,'我总是在凌晨三点醒来'],[74,'每天凌晨三点，它站在床尾']],
+  p2t: [[0,'关于早起的一点心得'],[62,'我总是在凌晨三点醒来'],[82,'每天凌晨三点，它站在床尾']],
   p2d: [[0,'早起的秘诀其实很简单：前一晚早点睡。我坚持了一个月，感觉精神好了很多。'],
-        [42,'早起的秘诀其实很简单：前一晚早点睡。'],
-        [56,'可我总是凌晨三点醒来，不知道为什么。'],
-        [74,'我不敢睁眼。']],
-  p2m: [[0,'3月8日 · 3 分钟阅读'],[56,'3月8日 · 3:00'],[74,'3:00']],
+        [62,'早起的秘诀其实很简单：前一晚早点睡。'],
+        [82,'我不敢睁眼。']],
+  p2m: [[0,'3月8日 · 3 分钟阅读'],[62,'3月8日 · 3:00'],[82,'3:00']],
 
-  p3t: [[0,'新买的相机'],[58,'相机里多了一些照片'],[76,'相册里有 47 张我不认识的照片']],
+  p3t: [[0,'新买的相机'],[64,'相机里多了一些照片'],[84,'相册里有 47 张我不认识的照片']],
   p3d: [[0,'攒了很久的钱，终于入手了一台二手的胶片机，成像很有味道。'],
-        [44,'攒了很久的钱，终于入手了一台二手的胶片机。'],
-        [58,'我从来没有拍过那些照片。'],
-        [76,'每张照片的同一个位置，都站着一个我。']],
-  p3m: [[0,'3月5日 · 5 分钟阅读'],[58,'3月5日'],[76,'47 张']],
+        [64,'我从来没有拍过那些照片。'],
+        [84,'每张照片的同一个位置，都站着一个我。']],
+  p3m: [[0,'3月5日 · 5 分钟阅读'],[84,'47 张']],
 
-  p4t: [[0,'楼下的邻居'],[46,'楼下没有人住'],[60,'楼上也没有人住，可脚步声一直在'],[78,'它在楼上，一直在走']],
+  p4t: [[0,'楼下的邻居'],[50,'楼下的邻居很安静'],[70,'楼下没有人住'],[86,'楼上的脚步声']],
   p4d: [[0,'楼下搬来了一对老夫妻，很安静，偶尔会送我一些自己种的菜。'],
-        [46,'楼下没有人住。'],
-        [60,'楼上也没有人住。'],
-        [78,'脚步声停了。']],
-  p4m: [[0,'3月2日 · 2 分钟阅读'],[60,'3月2日'],[78,'现在']],
+        [50,'楼下搬来了一对老夫妻，很安静。'],
+        [70,'楼下没有人住。'],
+        [86,'脚步声停了。']],
+  p4m: [[0,'3月2日 · 2 分钟阅读'],[70,'3月2日'],[86,'现在']],
+
+  p5t: [[0,'今天冲了一杯咖啡'],[60,'今天冲了一杯咖啡，很苦'],[88,'杯子里的倒影不是我']],
+  p5d: [[0,'深烘的豆子，加了点牛奶，味道不错。'],
+        [60,'深烘的豆子，很苦。'],
+        [88,'我抬头，倒影比我慢了一拍。']],
+  p5m: [[0,'2月28日 · 2 分钟阅读'],[88,'2月28日']],
+
+  p6t: [[0,'傍晚散步'],[66,'傍晚散步，路上没有人'],[88,'后面有脚步声']],
+  p6d: [[0,'沿着河边走了四十分钟，风很凉快。'],
+        [66,'沿着河边走了四十分钟。'],
+        [88,'我停下来，脚步声也停了。']],
+  p6m: [[0,'2月25日 · 3 分钟阅读'],[88,'2月25日']],
+
+  aboutTitle: [[0,'关于我'],[82,'关于你']],
+  aboutText1: [[0,'我叫李明，今年 28 岁，在一家小公司做设计。业余时间喜欢拍照、喝咖啡、在河边散步。这个博客记录一些琐碎的日常，没什么特别的。'],
+               [52,'我叫李明，今年 28 岁，在一家小公司做设计。业余时间喜欢拍照、喝咖啡。'],
+               [74,'我叫李明。今年 28 岁。'],
+               [88,'我不确定我今年几岁。']],
+  aboutText2: [[0,'如果你也喜欢这些东西，欢迎留言。不过我不常回复，抱歉。'],
+               [88,'如果你看到这里，请不要回头。']],
+
+  galleryTitle: [[0,'相册'],[84,'相册里的你']],
+  commentsTitle: [[0,'最新留言'],[86,'它们说的话']],
+
+  c1: [[0,'照片拍得真好，下次一起去海边吧。'],[76,'照片拍得真好，下次一起去海边吧。'],[90,'那天海边只有你一个人。']],
+  c2: [[0,'博客很干净，收藏了。']],
+  c3: [[0,'你后面那个人是谁？']],
 
   footerText: [
     [0,'© 2024 李明的生活笔记'],
-    [68,'© 没有人在写'],
-    [84,'你已经在这里了']
+    [72,'© 2024'],
+    [88,'© 你已经在这里了']
   ]
 };
 
@@ -538,7 +630,30 @@ function spawnWhisper(){
   el.style.left = (8 + Math.random()*76) + '%';
   el.style.top  = (12 + Math.random()*72) + '%';
   document.body.appendChild(el);
-  setTimeout(function(){ el.remove(); }, 2700);
+  setTimeout(function(){ el.remove(); }, 3300);
+}
+
+/* ================= 相册恐怖化 ================= */
+function updateGallery(p){
+  for(var i=0;i<phEls.length;i++){
+    var el = phEls[i];
+    var threshold = 78 + i * 2;        // 78,80,82,84,86,88
+    var t = smooth(threshold, threshold + 8, p);
+    if(t > 0.01){
+      el.style.filter =
+        'brightness(' + (1 - t*0.92).toFixed(3) + ') ' +
+        'contrast(' + (1 + t*0.35).toFixed(3) + ') ' +
+        'saturate(' + (1 - t*0.85).toFixed(3) + ')';
+      if(t > 0.55){
+        var cx = 35 + i*6, cy = 42 + i*4;
+        el.style.background =
+          'radial-gradient(circle at ' + cx + '% ' + cy + '%, #4a0d0d 0%, #160707 55%, #000 100%)';
+      }
+    }else{
+      el.style.filter = '';
+      el.style.background = '';
+    }
+  }
 }
 
 /* ================= 主循环 ================= */
@@ -554,7 +669,6 @@ function fireScare(){
   scareFired = true;
   running = false;
 
-  // 环境音静音
   if(audioCtx && droneGain){
     try{
       droneGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
@@ -592,24 +706,24 @@ function fireScare(){
 }
 
 function render(p, dt){
-  /* --- 配色 --- */
-  var bgT = smooth(16,78,p);
+  /* --- 配色：阈值整体后移，过渡更慢 --- */
+  var bgT = smooth(25, 92, p);
   root.style.setProperty('--bg', css(mixRgb('#f7f4ef','#07060a',bgT)));
-  root.style.setProperty('--card', css(mixRgb('#ffffff','#121016',smooth(22,70,p))));
-  root.style.setProperty('--ink', css(mixRgb('#2a2622','#c8c0b8',smooth(30,72,p))));
-  root.style.setProperty('--sub', css(mixRgb('#7c746b','#8b8178',smooth(26,68,p))));
+  root.style.setProperty('--card', css(mixRgb('#ffffff','#121016',smooth(35, 90, p))));
+  root.style.setProperty('--ink', css(mixRgb('#2a2622','#c8c0b8',smooth(45, 92, p))));
+  root.style.setProperty('--sub', css(mixRgb('#7c746b','#8b8178',smooth(40, 90, p))));
   root.style.setProperty('--border', css(mixRgb('#e6e1da','#2a2630',bgT),1));
 
   /* --- 页面滤镜 --- */
-  var fT = smooth(30,86,p);
+  var fT = smooth(40, 92, p);
   pageEl.style.filter =
-    'contrast(' + (1 + fT*0.30).toFixed(3) + ') ' +
-    'saturate(' + (1 - fT*0.80).toFixed(3) + ') ' +
-    'brightness(' + (1 - fT*0.12).toFixed(3) + ')';
+    'contrast(' + (1 + fT*0.28).toFixed(3) + ') ' +
+    'saturate(' + (1 - fT*0.78).toFixed(3) + ') ' +
+    'brightness(' + (1 - fT*0.10).toFixed(3) + ')';
 
   /* --- 噪点 --- */
-  var nT = smooth(26,78,p);
-  noiseEl.style.opacity = (nT*0.34).toFixed(3);
+  var nT = smooth(35, 90, p);
+  noiseEl.style.opacity = (nT*0.28).toFixed(3);
   if(nT > 0.01){
     noiseEl.style.transform =
       'translate(' + ((Math.random()-0.5)*52).toFixed(1) + 'px,' +
@@ -617,57 +731,62 @@ function render(p, dt){
   }
 
   /* --- 暗角 --- */
-  vignetteEl.style.opacity = (smooth(18,84,p)*0.95).toFixed(3);
+  vignetteEl.style.opacity = (smooth(30, 92, p)*0.92).toFixed(3);
 
   /* --- 文本 --- */
   applyTexts(p);
 
+  /* --- 相册 --- */
+  updateGallery(p);
+
   /* --- 标题异变 --- */
-  if(p > 62){
+  if(p > 78){
     if(!heroTitle.classList.contains('unstable')) heroTitle.classList.add('unstable');
   }else{
     heroTitle.classList.remove('unstable');
   }
-  if(p > 68){
-    var redT = smooth(68,88,p);
-    var c = mixRgb('#c8c0b8','#c0271f',redT);
-    heroTitle.style.color = css(c);
+  if(p > 82){
+    var redT = smooth(82, 95, p);
+    heroTitle.style.color = css(mixRgb('#c8c0b8','#c0271f',redT));
+  }else{
+    heroTitle.style.color = '';
   }
 
-  /* --- 访客 --- */
-  if(p > 18){
+  /* --- 访客数：变化更慢、更分散 --- */
+  if(p > 20){
     visitorEl.classList.add('on');
     var counts = [1,1,2,3,5,8,13,21,47,108,404,1313];
-    var idx = clamp(Math.floor((p-18)/6),0,counts.length-1);
+    var idx = clamp(Math.floor((p-20)/7),0,counts.length-1);
     setText('visitorCount', String(counts[idx]));
   }
 
-  /* --- 低语 --- */
-  if(p > 62){
+  /* --- 低语：更稀少、更淡 --- */
+  if(p > 74){
     lastWhisper -= dt;
     if(lastWhisper <= 0){
-      lastWhisper = 0.75 + Math.random()*1.3;
+      lastWhisper = 2.0 + Math.random()*2.5;
       spawnWhisper();
     }
   }
 
   /* --- 标题栏 --- */
-  if(p > 72) document.title = '别走';
-  else if(p > 56) document.title = '……';
+  if(p > 88) document.title = '找到你了';
+  else if(p > 76) document.title = '别走';
+  else if(p > 62) document.title = '……';
   else document.title = '李明的生活笔记';
 
   /* --- 音频 --- */
   if(audioCtx && droneGain){
-    var cutoff = 1 - smooth(86,91,p);
-    var dTarget = smooth(24,86,p) * 0.11 * cutoff;
-    var hTarget = smooth(36,86,p) * 0.038 * cutoff;
+    var cutoff = 1 - smooth(88, 93, p);
+    var dTarget = smooth(28, 88, p) * 0.10 * cutoff;
+    var hTarget = smooth(42, 88, p) * 0.032 * cutoff;
     try{
       if(Math.abs(dTarget-lastDrone) > 0.004){
-        droneGain.gain.setTargetAtTime(dTarget, audioCtx.currentTime, 0.4);
+        droneGain.gain.setTargetAtTime(dTarget, audioCtx.currentTime, 0.5);
         lastDrone = dTarget;
       }
       if(Math.abs(hTarget-lastHiss) > 0.004){
-        hissGain.gain.setTargetAtTime(hTarget, audioCtx.currentTime, 0.4);
+        hissGain.gain.setTargetAtTime(hTarget, audioCtx.currentTime, 0.5);
         lastHiss = hTarget;
       }
     }catch(e){}
@@ -682,12 +801,18 @@ function tick(now){
   lastT = now;
 
   if(running){
-    auto += dt * 1.35;
+    /* 自动推进极慢：不滚动几乎不变 */
+    auto += dt * 0.35;
+
     var scrollMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     var scrollP = clamp(window.scrollY / scrollMax, 0, 1);
-    var desired = Math.max(auto, scrollP * 84);
+
+    /* 滚动是主驱动：滚到底 = 100% */
+    var desired = Math.max(auto, scrollP * 100);
     if(desired > auto) auto = desired;
-    progress = Math.min(100, progress + clamp(auto - progress, 0, dt*24));
+
+    /* 平滑追赶，但不会瞬间跳变 */
+    progress = Math.min(100, progress + clamp(auto - progress, 0, dt*20));
     render(progress, dt);
   }
 
