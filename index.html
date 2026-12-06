@@ -238,7 +238,7 @@
                 drop.fall();
                 ctx.beginPath();
                 ctx.moveTo(drop.x, drop.y);
-                ctx.lineTo(drop.x, drop.y + drop.length);
+                ctx.lineTo(drop.x-15, drop.y + drop.length);
                 ctx.strokeStyle = drop.color;
                 ctx.lineWidth = 1.2; // 稍微调细一点点
                 ctx.stroke();
