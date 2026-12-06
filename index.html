@@ -42,7 +42,7 @@
             height: 100vh;
             z-index: 1; 
             pointer-events: none;
-            filter: blur(4px); /* 背景雨模糊效果 */
+            filter: blur(2px); /* 背景雨模糊效果 */
             opacity: 0.6;
         }
 
@@ -221,7 +221,7 @@
                     this.length = Math.random() * 40 + 20;
                     this.speed = Math.random() * 15 + 15; 
                     this.lineWidth = Math.random() * 0.8 + 0.5; // 粗细
-                    this.opacity = Math.random() * 0.2 + 0.1; // 透明
+                    this.opacity = Math.random() * 0.3 + 0.2; // 透明
                 }
 
                 this.color = `rgba(255, 255, 255, ${this.opacity})`;
