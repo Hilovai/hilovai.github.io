@@ -26,24 +26,35 @@
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
             color: #333;
             
-            /* 设置背景图 */
             background-image: url('images/raining.webp');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            background-color: #1a202c; /* 加个深色兜底色 */
+            background-color: #1a202c;
         }
 
-        /* 降雨画布样式 */
-        #rain-canvas {
+        /* 背景雨层：模糊、在内容后面 */
+        #bg-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1; /* 改到 1，浮在背景上 */
+            z-index: 1; 
             pointer-events: none;
-            filter: blur(0.5px);
+            filter: blur(1.5px); /* 背景雨模糊效果 */
+        }
+
+        /* 前景雨层：清晰、在内容前面 */
+        #fg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 3; /* 层级比 main 高，浮在文字上面 */
+            pointer-events: none;
+            filter: blur(0px); /* 清晰 */
         }
 
         main {
@@ -55,10 +66,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            
-            /* 提升层级，让内容在雨滴上方 */
             position: relative; 
-            z-index: 2; 
+            z-index: 2; /* 内容在背景雨之上，前景雨之下 */
         }
 
         header {
@@ -94,25 +103,18 @@
             background: #7a89ff;
             border-radius: 4px;
         }
-
         
-
-        
-        /* Markdown 内容样式覆盖 */
         .markdown-body {
             background-color: transparent !important;
             color: #333;
         }
         
-        /* 新增：去掉 Markdown 最后一个标签的底部边距，解决“空一行”问题 */
         .markdown-body > *:last-child {
             margin-bottom: 0 !important;
         }
 
-        /* 文本框 */
         .scroll-box {
             width: 100%;
-            /* min-height: 200px; */ 
             background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -134,13 +136,15 @@
             color: #fff;
             text-shadow: 0 1px 4px rgba(0,0,0,0.8);
             position: relative; 
-            z-index: 2; /* 保证底部文字不被雨挡 */
+            z-index: 4; /* 确保底部文字不被前景雨完全遮挡 */
         }
     </style>
 </head>
 <body>
-    <!-- 降雨画布放在最前面 -->
-    <canvas id="rain-canvas"></canvas>
+    <!-- 背景雨画布 -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- 前景雨画布 -->
+    <canvas id="fg-canvas"></canvas>
 
     <main>
         <header>
@@ -148,9 +152,7 @@
             <h1 class="welcome-title">欢迎来到 Hilovai 的个人主页</h1>
         </header>
         
-        <!-- 把注释打开了，这个框回来了 -->
         <div class="scroll-box">
-            <!-- 这里是 Markdown 渲染出来的地方 -->
             <div id="md-content" class="markdown-body"></div>
         </div>
     </main>
@@ -159,7 +161,7 @@
         <p>&copy; 2026 Hilovai. 保留所有权利。</p>
     </footer>
 
-    <!-- ================= 脚本全部挪到最后 ================= -->
+    <!-- ================= 脚本 ================= -->
 
     <!-- 1. 渲染 Markdown 的脚本 -->
     <script>
@@ -177,76 +179,114 @@
             });
     </script>
 
-        <!-- 优化后的降雨特效脚本 -->
+    <!-- 2. 双层降雨特效脚本 -->
     <script>
-        const canvas = document.getElementById('rain-canvas');
-        const ctx = canvas.getContext('2d');
+        // 获取两个画布
+        const bgCanvas = document.getElementById('bg-canvas');
+        const fgCanvas = document.getElementById('fg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const fgCtx = fgCanvas.getContext('2d');
+        
         let width, height;
-        const raindrops = [];
-        const numDrops = 700; //雨滴数量
 
         function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+            width = window.innerWidth;
+            height = window.innerHeight;
+            
+            // 两个画布尺寸保持一致
+            bgCanvas.width = width;
+            bgCanvas.height = height;
+            fgCanvas.width = width;
+            fgCanvas.height = height;
         }
         window.addEventListener('resize', resize);
         resize();
 
+        // 雨滴类
         class Raindrop {
-            constructor() {
+            constructor(isForeground) {
+                this.isForeground = isForeground;
                 this.x = Math.random() * width;
                 this.y = Math.random() * height;
+                
+                if (isForeground) {
+                    // 前景：大、快、稀疏、长
+                    this.length = Math.random() * 80 + 50; 
+                    this.speed = Math.random() * 30 + 40; // 极快
+                    this.lineWidth = Math.random() * 1.5 + 1.5; // 粗
+                    this.opacity = Math.random() * 0.4 + 0.4; // 清晰
+                } else {
+                    // 背景：中、较快、密集、短
+                    this.length = Math.random() * 40 + 20;
+                    this.speed = Math.random() * 15 + 15; 
+                    this.lineWidth = Math.random() * 0.8 + 0.5; // 细
+                    this.opacity = Math.random() * 0.2 + 0.1; // 透明
+                }
 
-                // 雨丝长度
-                this.length = Math.random() * 100 + 50;
-
-                // 下落速度
-                this.speed = Math.random() * 50 + 20;
-
-                this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`;
-
-                this.width = Math.random() * 1.3 + 0.5;
-
-                this.width = this.speed / 15; 
+                this.color = `rgba(255, 255, 255, ${this.opacity})`;
             }
 
             fall() {
                 this.y += this.speed;
-                if (this.y - this.length > height) {
+                // 配合倾斜的角度，让 x 坐标也稍微往左偏移
+                this.x -= this.speed * 0.2; 
+
+                // 离开屏幕后重置
+                if (this.y - this.length > height || this.x < -50) {
                     this.y = -this.length;
-                    this.x = Math.random() * width;
+                    this.x = Math.random() * (width + 100); // 稍微加大X的范围，防止左边空缺
                 }
+            }
+
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                // 倾斜的雨丝，X轴偏移量与速度挂钩
+                ctx.lineTo(this.x - this.length * 0.2, this.y + this.length);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.lineWidth; 
+                ctx.stroke();
             }
         }
 
-        for (let i = 0; i < numDrops; i++) {
-            raindrops.push(new Raindrop());
-        }
+        // 初始化两层雨滴数组
+        const bgDrops = [];
+        const fgDrops = [];
+        
+        const bgNum = 500; // 背景雨密集
+        const fgNum = 80;  // 前景雨稀疏
+
+        for (let i = 0; i < bgNum; i++) bgDrops.push(new Raindrop(false));
+        for (let i = 0; i < fgNum; i++) fgDrops.push(new Raindrop(true));
 
         let lastTime = 0;
-        const fps = 24; // 限制帧
+        const fps = 24; 
         const interval = 1000 / fps;
 
         function animate(currentTime) {
             requestAnimationFrame(animate);
 
-            // 帧率控制
             const deltaTime = currentTime - lastTime;
             if (deltaTime < interval) return;
             lastTime = currentTime - (deltaTime % interval);
 
-            ctx.clearRect(0, 0, width, height);
+            // 清空画布
+            bgCtx.clearRect(0, 0, width, height);
+            fgCtx.clearRect(0, 0, width, height);
 
-            raindrops.forEach(drop => {
+            // 画背景雨
+            bgDrops.forEach(drop => {
                 drop.fall();
-                ctx.beginPath();
-                ctx.moveTo(drop.x, drop.y);
-                ctx.lineTo(drop.x-15, drop.y + drop.length);
-                ctx.strokeStyle = drop.color;
-                ctx.lineWidth = this.width; 
-                ctx.stroke();
+                drop.draw(bgCtx);
+            });
+
+            // 画前景雨
+            fgDrops.forEach(drop => {
+                drop.fall();
+                drop.draw(fgCtx);
             });
         }
+        
         requestAnimationFrame(animate);
     </script>
 </body>
