@@ -212,15 +212,15 @@
                 
                 if (isForeground) {
                     // 前景：大、快、稀疏、长
-                    this.length = Math.random() * 80 + 50; 
-                    this.speed = Math.random() * 30 + 40; // 极快
-                    this.lineWidth = Math.random() * 1.5 + 1.5; // 粗
+                    this.length = Math.random() * 150 + 120; 
+                    this.speed = Math.random() * 40 + 60; // 极快
+                    this.lineWidth = Math.random() * 0.8 + 0.5; // 粗细
                     this.opacity = Math.random() * 0.4 + 0.4; // 清晰
                 } else {
                     // 背景：中、较快、密集、短
                     this.length = Math.random() * 40 + 20;
                     this.speed = Math.random() * 15 + 15; 
-                    this.lineWidth = Math.random() * 0.8 + 0.5; // 细
+                    this.lineWidth = Math.random() * 0.8 + 0.5; // 粗细
                     this.opacity = Math.random() * 0.2 + 0.1; // 透明
                 }
 
@@ -255,7 +255,7 @@
         const fgDrops = [];
         
         const bgNum = 500; // 背景雨密集
-        const fgNum = 80;  // 前景雨稀疏
+        const fgNum = 150;  // 前景雨稀疏
 
         for (let i = 0; i < bgNum; i++) bgDrops.push(new Raindrop(false));
         for (let i = 0; i < fgNum; i++) fgDrops.push(new Raindrop(true));
