@@ -3,285 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>首页 | Hilovai的博客</title>
+    <title>Hilovai的博客</title>
     
-    <!-- 顶部图标 -->
     <link rel="icon" href="images/hilovai_avatar.webp" type="image/png">
     
-    <!-- 引入 Markdown 解析库 -->
+    <!-- 外部库 -->
     <script src="js/marked.min.js"></script>
     <link rel="stylesheet" href="css/github-markdown-dark.min.css">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            
-            /* 设置背景图与深色兜底 */
-            background-image: url('images/raining.webp');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-color: #0f1115;
-        }
-
-        /* 远景雨 */
-        #bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 1; 
-            pointer-events: none;
-            filter: blur(2px); 
-            opacity: 0.7;
-        }
-
-        /* 近景雨*/
-        #fg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 2; /* 压在前景雨后面，但高于背景雨 */
-            pointer-events: none;
-            filter: blur(0px); 
-        }
-
-        /* 主要内容区*/
-        main {
-            flex: 1;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative; 
-            z-index: 3; 
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .avatar {
-            width: 120px;
-            height: 120px;
-            border-radius: 20px;
-            border: 4px solid #e5e7eb; 
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); 
-            object-fit: cover;
-            margin-bottom: 15px;
-        }
-
-        .welcome-title {
-            font-size: 26px;
-            color: #ffffff; 
-            text-shadow: 0 2px 10px rgba(0,0,0,0.9); 
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .welcome-title::before {
-            content: "";
-            display: inline-block;
-            width: 6px;
-            height: 24px;
-            background: #7a89ff; 
-            border-radius: 4px;
-        }
-        
-       
-        .markdown-body {
-            background-color: transparent !important;
-        }
-        
-        .markdown-body > *:last-child {
-            margin-bottom: 0 !important;
-        }
-
-        /* 文本框 */
-        .scroll-box {
-            width: 100%;
-            background: rgba(20, 20, 20, 0.75); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 24px;
-            padding: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); 
-            border: 1px solid rgba(255, 255, 255, 0.08); 
-            margin-bottom: 20px; 
-        }
-
-        .markdown-body img {
-            border-radius: 8px;
-            max-width: 100%;
-        }
-
-        footer {
-            text-align: center;
-            padding: 16px;
-            font-size: 14px;
-            color: #9ca3af; 
-            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-            position: relative; 
-            z-index: 3; 
-        }
-    </style>
+    
+    <!-- 你自己写的样式 -->
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- 背景雨画布 -->
+    <div class="bg-wrapper"></div>
     <canvas id="bg-canvas"></canvas>
-    <!-- 前景雨画布 -->
     <canvas id="fg-canvas"></canvas>
 
-    <main>
-        <header>
-            <img src="images/hilovai_avatar.webp" alt="Hilovai头像" class="avatar">
-            <h1 class="welcome-title">欢迎来到 Hilovai 的博客</h1>
-        </header>
-        
-        <div class="scroll-box">
-            <div id="md-content" class="markdown-body"></div>
+    <!-- 起始页 -->
+    <section id="intro-section">
+        <img src="images/hilovai_avatar.webp" alt="头像" class="intro-avatar">
+        <h1 class="intro-title">Hilovai的博客</h1>
+        <div class="scroll-down" onclick="scrollToMain()"></div>
+    </section>
+
+    <!-- 正式页 -->
+    <section id="main-section">
+        <div class="top-nav">
+            <div class="nav-left" onclick="scrollToTop()">
+                <img src="images/hilovai_avatar.webp" alt="Logo">
+                <span>Hilovai</span>
+            </div>
+            <div class="nav-links">
+                <!-- 这里的 data-tab 属性用于 JS 识别加载哪个文件 -->
+                <a href="#" class="active" data-tab="home" onclick="switchTab('home', this)">首页</a>
+                <a href="#" data-tab="articles" onclick="switchTab('articles', this)">文章</a>
+                <a href="#" data-tab="art" onclick="switchTab('art', this)">画作</a>
+                <a href="#" data-tab="games" onclick="switchTab('games', this)">小游戏</a>
+                <a href="#" data-tab="others" onclick="switchTab('others', this)">其他</a>
+            </div>
         </div>
-    </main>
 
-    <footer>
-        <p>&copy; 2026 Hilovai. 保留所有权利。</p>
-    </footer>
+        <div class="content-layout">
+            <div class="sidebar">
+                <h3>目录</h3>
+                <ul id="sidebar-list">
+                    <li>正在加载...</li>
+                </ul>
+            </div>
 
-    <!-- ================= 脚本 ================= -->
+            <div class="main-content">
+                <button class="back-btn" id="back-btn" onclick="goHome()">返回</button>
+                <div id="page-title" style="margin-bottom: 20px; font-size: 24px; font-weight: bold;">首页</div>
+                <div id="dynamic-content" class="markdown-body">
+                    正在加载...
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- 1. 渲染 Markdown 的脚本 -->
-    <script>
-        fetch('content.md')
-            .then(response => {
-                if (!response.ok) throw new Error('网络请求错误');
-                return response.text();
-            })
-            .then(text => {
-                document.getElementById('md-content').innerHTML = marked.parse(text);
-            })
-            .catch(error => {
-                console.error('加载 Markdown 失败:', error);
-                document.getElementById('md-content').innerHTML = '<p style="color:#f87171;">Markdown 加载失败，请确保 content.md 文件和 index.html 在同一目录下。</p>';
-            });
-    </script>
+    <!-- 设置面板 -->
+    <button class="settings-btn" onclick="toggleSettings()">⚙️</button>
+    <div class="settings-panel" id="settings-panel">
+        <label>深色模式 <input type="checkbox" id="theme-toggle" checked onchange="toggleTheme(this)"></label>
+        <label>下雨特效 <input type="checkbox" id="rain-toggle" checked onchange="toggleRain(this)"></label>
+    </div>
 
-    <!-- 2. 双层降雨特效脚本 -->
-    <script>
-        const bgCanvas = document.getElementById('bg-canvas');
-        const fgCanvas = document.getElementById('fg-canvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        const fgCtx = fgCanvas.getContext('2d');
-        
-        let width, height;
-
-        function resize() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            
-            bgCanvas.width = width;
-            bgCanvas.height = height;
-            fgCanvas.width = width;
-            fgCanvas.height = height;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        class Raindrop {
-            constructor(isForeground) {
-                this.isForeground = isForeground;
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                
-                if (isForeground) {
-                    // 前景
-                    this.length = Math.random() * 150 + 120; 
-                    this.speed = Math.random() * 50 + 60; 
-                    this.lineWidth = Math.random() * 0.6 + 0.3; 
-                    this.opacity = Math.random() * 0.5 + 0.5; 
-                } else {
-                    // 背景
-                    this.length = Math.random() * 50 + 20;
-                    this.speed = Math.random() * 15 + 15; 
-                    this.lineWidth = Math.random() * 0.8 + 0.5; 
-                    this.opacity = Math.random() * 0.2 + 0.1; 
-                }
-
-                this.color = `rgba(255, 255, 255, ${this.opacity})`;
-            }
-
-            fall() {
-                this.y += this.speed;
-                this.x -= this.speed * 0.25; 
-
-                if (this.y - this.length > height || this.x < -100) {
-                    this.y = -this.length;
-                    this.x = Math.random() * (width + 200); 
-                }
-            }
-
-            draw(ctx) {
-                ctx.beginPath();
-                ctx.moveTo(this.x, this.y);
-                ctx.lineTo(this.x - this.length * 0.25, this.y + this.length);
-                ctx.strokeStyle = this.color;
-                ctx.lineWidth = this.lineWidth; 
-                ctx.stroke();
-            }
-        }
-
-        const bgDrops = [];
-        const fgDrops = [];
-        
-        const bgNum = 600; // 背景雨
-        const fgNum = 100; // 前景雨
-
-        for (let i = 0; i < bgNum; i++) bgDrops.push(new Raindrop(false));
-        for (let i = 0; i < fgNum; i++) fgDrops.push(new Raindrop(true));
-
-        let lastTime = 0;
-        const fps = 24; 
-        const interval = 1000 / fps;
-
-        function animate(currentTime) {
-            requestAnimationFrame(animate);
-
-            const deltaTime = currentTime - lastTime;
-            if (deltaTime < interval) return;
-            lastTime = currentTime - (deltaTime % interval);
-
-            bgCtx.clearRect(0, 0, width, height);
-            fgCtx.clearRect(0, 0, width, height);
-
-            bgDrops.forEach(drop => {
-                drop.fall();
-                drop.draw(bgCtx);
-            });
-
-            fgDrops.forEach(drop => {
-                drop.fall();
-                drop.draw(fgCtx);
-            });
-        }
-        
-        requestAnimationFrame(animate);
-    </script>
+    <!-- 加载你自己的脚本 -->
+    <script src="js/rain.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
