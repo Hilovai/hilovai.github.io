@@ -33,13 +33,12 @@
                 <img src="images/hilovai_avatar.webp" alt="Logo">
                 <span>Hilovai</span>
             </div>
-            <div class="nav-links">
-                <!-- 这里的 data-tab 属性用于 JS 识别加载哪个文件 -->
-                <a href="#" class="active" data-tab="home" onclick="switchTab('home', this)">首页</a>
-                <a href="#" data-tab="articles" onclick="switchTab('articles', this)">文章</a>
-                <a href="#" data-tab="art" onclick="switchTab('art', this)">画作</a>
-                <a href="#" data-tab="games" onclick="switchTab('games', this)">小游戏</a>
-                <a href="#" data-tab="others" onclick="switchTab('others', this)">其他</a>
+                <div class="nav-links">
+                <a href="#" class="active" data-tab="home" onclick="switchTab('home', this, event)">首页</a>
+                <a href="#" data-tab="articles" onclick="switchTab('articles', this, event)">文章</a>
+                <a href="#" data-tab="art" onclick="switchTab('art', this, event)">画作</a>
+                <a href="#" data-tab="games" onclick="switchTab('games', this, event)">小游戏</a>
+                <a href="#" data-tab="others" onclick="switchTab('others', this, event)">其他</a>
             </div>
         </div>
 
@@ -52,7 +51,7 @@
             </div>
 
             <div class="main-content">
-                <button class="back-btn" id="back-btn" onclick="goHome()">返回</button>
+                <button class="back-btn" id="back-btn" onclick="goHome(event)">返回</button>
                 <div id="page-title" style="margin-bottom: 20px; font-size: 24px; font-weight: bold;">首页</div>
                 <div id="dynamic-content" class="markdown-body">
                     正在加载...

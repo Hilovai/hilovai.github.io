@@ -115,7 +115,7 @@ body {
     scroll-snap-align: start;
     position: relative;
     z-index: 3;
-    padding: 20px;
+    padding: 20px 40px; /* 左右留出 40px 间隙 */
     display: flex;
     flex-direction: column;
 }
@@ -166,9 +166,9 @@ body {
 .content-layout {
     flex: 1;
     display: flex;
-    gap: 20px;
-    max-width: 1200px;
+    gap: 25px; /* 目录和文本框之间的间距 */
     width: 100%;
+    max-width: 1600px; 
     margin: 0 auto;
 }
 
@@ -195,7 +195,7 @@ body {
 
 /* 右侧正文 */
 .main-content {
-    flex: 1;
+    flex: 1; /* 自动撑满剩下的所有空间 */
     background: var(--box-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -205,6 +205,7 @@ body {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     position: relative;
     min-height: 500px;
+    min-width: 0; /* 防止长代码撑破布局 */
 }
 
 .page-title { 

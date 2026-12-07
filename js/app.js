@@ -59,7 +59,10 @@ async function loadContent(tabId) {
     }
 }
 
-function switchTab(tabId, element) {
+function switchTab(tabId, element, event) {
+    // 阻止 <a> 标签默认的回到顶部行为
+    if (event) event.preventDefault(); 
+
     // 切换导航栏高亮
     document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
     if(element) element.classList.add('active');
@@ -76,9 +79,12 @@ function switchTab(tabId, element) {
     loadContent(tabId);
 }
 
-function goHome() {
+function goHome(event) {
+    // 🌟 新增这句：同样阻止默认行为
+    if (event) event.preventDefault();
+
     const homeLink = document.querySelector('.nav-links a[data-tab="home"]');
-    switchTab('home', homeLink);
+    switchTab('home', homeLink, null);
 }
 
 // 页面初始化
