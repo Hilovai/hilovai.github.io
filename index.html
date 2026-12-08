@@ -14,25 +14,25 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- 背景层 -->
     <div class="bg-wrapper"></div>
     <canvas id="bg-canvas"></canvas>
     <canvas id="fg-canvas"></canvas>
 
-    <!-- 起始页 -->
+    <!-- ================== 1. 起始页（和下面平级） ================== -->
     <section id="intro-section">
         <img src="images/hilovai_avatar.webp" alt="头像" class="intro-avatar">
         <h1 class="intro-title">Hilovai的博客</h1>
         <div class="scroll-down" onclick="scrollToMain()"></div>
     </section>
 
-    <!-- 正式页 -->
+    <!-- ================== 2. 正式页（和上面平级） ================== -->
     <section id="main-section">
         <div class="top-nav">
             <div class="nav-left" onclick="scrollToTop()">
                 <img src="images/hilovai_avatar.webp" alt="Logo">
                 <span>Hilovai</span>
             </div>
-            <!-- 加了 id 和滑动块 div -->
             <div class="nav-links" id="nav-links">
                 <div class="nav-indicator" id="nav-indicator"></div>
                 <a href="#" class="active" data-tab="home" onclick="switchTab('home', this, event)">首页</a>
@@ -62,7 +62,7 @@
                     </div>
                 </div>
 
-                <!-- 阅读视图（默认隐藏） -->
+                <!-- 阅读视图 -->
                 <div id="reading-view" style="display: none;">
                     <button class="back-btn" onclick="closeArticle(event)">← 返回列表</button>
                     <div id="article-title" class="page-title" style="margin-top: 15px;"></div>
@@ -72,9 +72,10 @@
         </div>
     </section>
 
-    <!-- 设置模态框 -->
+    <!-- ================== 3. 设置弹窗（最外层） ================== -->
     <div class="settings-modal" id="settings-modal">
         <div class="settings-content">
+            <!-- 里面的内容保持你之前的就行 -->
             <h2>设置中心</h2>
             <div class="setting-item">
                 <span>主题模式</span>
@@ -87,14 +88,6 @@
                     <span class="slider"></span>
                 </label>
             </div>
-            <div class="setting-item">
-                <span>窗口主色调</span>
-                <input type="color" id="theme-color" value="#7a89ff" onchange="changeThemeColor(this.value)">
-            </div>
-            <div class="setting-item">
-                <span>窗口透明度</span>
-                <input type="range" id="opacity-slider" min="0.1" max="1" step="0.05" value="0.75" oninput="changeOpacity(this.value)">
-            </div>
             <button class="close-settings" onclick="toggleSettings()">保存并关闭</button>
         </div>
     </div>
@@ -102,6 +95,7 @@
     <!-- 统一悬浮按钮 -->
     <button class="settings-btn" onclick="toggleSettings()">⚙️</button>
 
+    <!-- 脚本引用 -->
     <script src="js/rain.js"></script>
     <script src="js/app.js"></script>
 </body>

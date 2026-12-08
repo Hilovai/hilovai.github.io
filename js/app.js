@@ -6,12 +6,12 @@ const GITHUB_REPO = "hilovai.github.io"; // 你的仓库名
 window.rainEnabled = true;
 let currentTab = 'home';
 let isAnimating = false;
-let isAtMain = false; // 🌟 新增：记录当前是否在主页面
+let isAtMain = false; 
 
 const introSection = document.getElementById('intro-section');
 const mainSection = document.getElementById('main-section');
 
-// 初始化主页面位置
+// 初始化主页面位置（藏到底部）
 mainSection.style.transform = 'translateY(100vh)';
 
 // 往下滑进入
@@ -20,11 +20,9 @@ function scrollToMain() {
     isAnimating = true;
     isAtMain = true;
     
-    // 采用 iOS 级别的丝滑减速曲线 (ease-out)
     introSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     mainSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     
-    // 起始页像电梯一样升走，主页从底下顶上来
     introSection.style.transform = 'translateY(-100%)';
     mainSection.style.transform = 'translateY(0)';
     
@@ -40,7 +38,6 @@ function scrollToTop() {
     introSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     mainSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     
-    // 起始页重新降下来，主页落回底部
     introSection.style.transform = 'translateY(0)';
     mainSection.style.transform = 'translateY(100%)';
     
@@ -49,23 +46,18 @@ function scrollToTop() {
 
 // 监听全局鼠标滚轮
 window.addEventListener('wheel', (e) => {
-    // 如果正在动画中，强行拦截滚动，防止中断导致 Bug
     if (isAnimating) {
         e.preventDefault(); 
         return;
     }
 
     if (!isAtMain) {
-        // 当前在起始页，只要往下滚，就进入主页面
         if (e.deltaY > 0) {
             e.preventDefault();
             scrollToMain();
         }
     } else {
-        // 当前在主页面
-        // 判断条件：必须是“首页” Tab，且没有点进文章（即列表视图可见），且内容区滚到了最顶端，且是往上滚
         const isListView = document.getElementById('list-view').style.display !== 'none';
-        
         if (currentTab === 'home' && isListView) {
             const mc = document.querySelector('.main-content');
             if (mc.scrollTop <= 0 && e.deltaY < 0) {
@@ -74,10 +66,7 @@ window.addEventListener('wheel', (e) => {
             }
         }
     }
-}, { passive: false }); // 必须加 passive: false 才能用 preventDefault 阻止原生滚动
-
-// 初始状态：主页面在下方
-mainSection.style.transform = 'translateY(100vh)';
+}, { passive: false });
 
 // 2. 设置面板与主题控制
 function toggleSettings() {
@@ -103,8 +92,8 @@ function changeThemeColor(color) {
     const g = parseInt(color.slice(3,5), 16);
     const b = parseInt(color.slice(5,7), 16);
     
-    // 修改滑动块的颜色
-    document.getElementById('nav-indicator').style.background = `rgba(${r}, ${g}, ${b}, 0.15)`;
+    const indicator = document.getElementById('nav-indicator');
+    if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.15)`;
 }
 
 function changeOpacity(val) {
@@ -116,11 +105,9 @@ async function fetchArticles(folder) {
     const listContainer = document.getElementById('list-container');
     listContainer.innerHTML = '<div class="empty-state">正在从 GitHub 拉取数据...</div>';
     
-    // 更新左侧目录
     document.getElementById('sidebar-list').innerHTML = '<li>加载中...</li>';
 
     try {
-        // 调用 GitHub API 获取文件夹内容
         const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/${folder}`);
         if (!res.ok) throw new Error("找不到文件夹或 API 请求超限");
         
@@ -133,25 +120,21 @@ async function fetchArticles(folder) {
             return;
         }
 
-        listContainer.innerHTML = ''; // 清空加载提示
+        listContainer.innerHTML = ''; 
         const sidebarList = document.getElementById('sidebar-list');
         sidebarList.innerHTML = '';
 
         for (let file of mdFiles) {
-            // 获取每个 Markdown 文件的原始内容
             const rawRes = await fetch(file.download_url);
             let text = await rawRes.text();
 
-            // ================= 优化：从文件名提取日期 =================
-            // 假设你的文件名格式是: 2026-12-08-文章名.md
             let title = file.name.replace('.md', ''); 
-            let date = new Date().toISOString().split('T')[0]; // 默认今天
+            let date = new Date().toISOString().split('T')[0];
 
-            // 正则匹配文件名开头的 YYYY-MM-DD
             const fileNameDateMatch = file.name.match(/^(\d{4}-\d{2}-\d{2})-(.*)\.md$/);
             if (fileNameDateMatch) {
                 date = fileNameDateMatch[1];
-                title = fileNameDateMatch[2]; // 提取横线后面的部分作为标题
+                title = fileNameDateMatch[2];
             }
             
             const frontMatterRegex = /^---\n([\s\S]*?)\n---\n/;
@@ -164,23 +147,17 @@ async function fetchArticles(folder) {
                 if (titleMatch) title = titleMatch[1].trim();
                 if (dateMatch) date = dateMatch[1].trim();
             }
-            // ======================================================
 
-            // 计算阅读时间
             const wordCount = text.length;
             const readTime = Math.max(1, Math.ceil(wordCount / 400)); 
 
-            // 尝试提取第一张图片作为封面
             const imgMatch = text.match(/!\[.*?\]\((.*?)\)/);
             let imgSrc = imgMatch ? imgMatch[1] : null;
             
-            // 因为 Markdown 在 content/articles 里，图片在 images 里
-            // 如果你写的是 ../../images/xxx.webp，网页上其实是不用加 ../../ 的
             if (imgSrc && imgSrc.startsWith('../../')) {
                 imgSrc = imgSrc.replace('../../', '');
             }
 
-            // 生成卡片 HTML
             const card = document.createElement('div');
             card.className = 'post-card';
             card.onclick = () => openArticle(title, text);
@@ -195,7 +172,6 @@ async function fetchArticles(folder) {
             `;
             listContainer.appendChild(card);
 
-            // 生成左侧目录项
             const li = document.createElement('li');
             li.innerText = title;
             li.onclick = () => openArticle(title, text);
@@ -214,33 +190,29 @@ function switchTab(tabId, element, event) {
     if (event) event.preventDefault(); 
     currentTab = tabId;
     
-    // 切换激活状态
     document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
     if(element) element.classList.add('active');
 
-    // 移动滑动块
     moveIndicator(element);
 
-    // 关闭阅读视图，显示列表视图
     document.getElementById('reading-view').style.display = 'none';
     document.getElementById('list-view').style.display = 'block';
     
     const titleMap = { home: '首页', articles: '文章', art: '画作', games: '小游戏', others: '其他' };
     document.getElementById('page-title').innerText = titleMap[tabId];
 
-            if (tabId === 'home') {
+    if (tabId === 'home') {
         document.getElementById('sidebar-list').innerHTML = '<li>📢 更新日志</li><li>👋 简介</li>';
-        loadChangelog(); // 动态加载日志
+        loadChangelog(); 
     } else {
         fetchArticles(tabId);
     }
 }
 
-//  新增：专门加载更新日志的函数
+// 新增：专门加载更新日志的函数
 async function loadChangelog() {
     const listContainer = document.getElementById('list-container');
     
-    // 先显示一个加载中的骨架，防止闪屏
     listContainer.innerHTML = `
         <div class="post-card">
             <h2>站点更新日志</h2>
@@ -253,7 +225,6 @@ async function loadChangelog() {
     `;
 
     try {
-        // 直接请求 content/changelog.md
         const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/changelog.md`);
         if (!res.ok) throw new Error('没有更新日志文件');
         
@@ -261,7 +232,6 @@ async function loadChangelog() {
         const rawRes = await fetch(fileData.download_url);
         const text = await rawRes.text();
 
-        // 将渲染好的 HTML 塞进去
         listContainer.innerHTML = `
             <div class="post-card" style="border-left: 4px solid var(--accent-color);">
                 <h2>站点更新日志</h2>
@@ -276,7 +246,6 @@ async function loadChangelog() {
         `;
     } catch (error) {
         console.error(error);
-        // 如果出错或没写文件，就只展示欢迎语
         listContainer.innerHTML = `
             <div class="post-card" style="border-left: 4px solid var(--accent-color);">
                 <h2>站点更新日志</h2>
@@ -288,20 +257,17 @@ async function loadChangelog() {
             </div>
         `;
     }
-}
-}
+} // 🌟 修复：只留一个正确的闭合大括号
 
-//  计算并移动滑动块的函数
+// 计算并移动滑动块
 function moveIndicator(element) {
     if (!element) return;
     const indicator = document.getElementById('nav-indicator');
-    const navContainer = document.getElementById('nav-links');
+    if (!indicator) return;
     
-    // 获取被点击元素的相对位置和宽度
     const left = element.offsetLeft;
     const width = element.offsetWidth;
     
-    // 应用位置和宽度
     indicator.style.left = `${left}px`;
     indicator.style.width = `${width}px`;
 }
@@ -312,11 +278,9 @@ function openArticle(title, markdownText) {
     document.getElementById('reading-view').style.display = 'block';
     document.getElementById('article-title').innerText = title;
     
-    // 渲染 Markdown
     const contentDiv = document.getElementById('dynamic-content');
     contentDiv.innerHTML = marked.parse(markdownText);
 
-    // 生成文章内的标题目录
     const headings = contentDiv.querySelectorAll('h1, h2, h3');
     const sidebarList = document.getElementById('sidebar-list');
     sidebarList.innerHTML = '';
@@ -326,7 +290,7 @@ function openArticle(title, markdownText) {
         h.id = id;
         const li = document.createElement('li');
         li.innerText = h.innerText;
-        li.style.paddingLeft = `${(parseInt(h.tagName[1]) - 1) * 10}px`; // 根据 h1/h2 缩进
+        li.style.paddingLeft = `${(parseInt(h.tagName[1]) - 1) * 10}px`; 
         li.onclick = () => {
             h.scrollIntoView({ behavior: 'smooth' });
         };
@@ -341,7 +305,6 @@ function closeArticle(event) {
     if (event) event.preventDefault();
     document.getElementById('reading-view').style.display = 'none';
     document.getElementById('list-view').style.display = 'block';
-    // 重新加载列表目录
     if (currentTab !== 'home') fetchArticles(currentTab);
 }
 
@@ -350,15 +313,12 @@ window.onload = () => {
     const homeLink = document.querySelector('.nav-links a[data-tab="home"]');
     switchTab('home', homeLink, null);
     
-    //  初始化滑动块位置（页面刚加载时）
     setTimeout(() => {
         moveIndicator(homeLink);
-        // 顺便把颜色初始化
         const color = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
         changeThemeColor(color);
     }, 50);
 
-    //  监听窗口缩放，防止缩放后位置错乱
     window.addEventListener('resize', () => {
         const activeLink = document.querySelector('.nav-links a.active');
         if (activeLink) moveIndicator(activeLink);
