@@ -32,7 +32,9 @@
                 <img src="images/hilovai_avatar.webp" alt="Logo">
                 <span>Hilovai</span>
             </div>
-            <div class="nav-links">
+            <!-- 加了 id 和滑动块 div -->
+            <div class="nav-links" id="nav-links">
+                <div class="nav-indicator" id="nav-indicator"></div>
                 <a href="#" class="active" data-tab="home" onclick="switchTab('home', this, event)">首页</a>
                 <a href="#" data-tab="articles" onclick="switchTab('articles', this, event)">文章</a>
                 <a href="#" data-tab="art" onclick="switchTab('art', this, event)">画作</a>

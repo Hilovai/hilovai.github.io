@@ -86,15 +86,41 @@ body {
 .nav-left img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; } /* 去掉边框 */
 .nav-left span { font-weight: bold; font-size: 18px; }
 
-.nav-links { display: flex; gap: 10px; }
-.nav-links a {
-    color: var(--text-color); text-decoration: none; font-size: 15px;
-    padding: 8px 16px; border-radius: 20px; transition: all 0.3s;
+/* 导航栏容器 */
+.nav-links { 
+    display: flex; 
+    gap: 5px; 
+    position: relative; /* 🌟 必须相对定位，作为滑动块的参考系 */
+    padding: 5px;
 }
-/* 胶囊高亮 */
+
+/*  滑动的半透明背景框 */
+.nav-indicator {
+    position: absolute;
+    top: 5px; 
+    bottom: 5px;
+    border-radius: 20px; /* 圆角矩形 */
+    background: rgba(122, 137, 255, 0.15); /* 默认主题色，JS 会接管 */
+    transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1), width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 1; /* 在文字下方 */
+    pointer-events: none; /* 防止挡住点击 */
+}
+
+/* 链接文字 */
+.nav-links a {
+    color: var(--text-color); 
+    text-decoration: none; 
+    font-size: 15px;
+    padding: 8px 16px; 
+    border-radius: 20px; 
+    position: relative; 
+    z-index: 2; /*  文字必须在背景框上方 */
+    transition: color 0.3s;
+}
+
+/* 当前激活状态：只改文字颜色，不要背景了 */
 .nav-links a.active {
     color: var(--accent-color);
-    background: rgba(122, 137, 255, 0.15); /* 主题色半透明 */
     font-weight: bold;
 }
 
