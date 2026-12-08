@@ -164,8 +164,8 @@ async function fetchArticles(folder) {
             card.innerHTML = `
                 <h2>${title}</h2>
                 <div class="post-meta">
-                    <span>📅 ${date}</span>
-                    <span>⏱️ ${readTime} 分钟阅读</span>
+                    <span>${date}</span>
+                    <span>⏱ ${readTime} 分钟阅读</span>
                 </div>
                 ${imgSrc ? `<img src="${imgSrc}" class="post-img" alt="封面">` : ''}
                 <p style="color:#888; font-size:14px;">点击阅读全文...</p>
@@ -193,7 +193,7 @@ function switchTab(tabId, element, event) {
     document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
     if(element) element.classList.add('active');
 
-    moveIndicator(element);
+    moveIndicator(element); // 🌟 修复：去掉了后面的乱码
 
     document.getElementById('reading-view').style.display = 'none';
     document.getElementById('list-view').style.display = 'block';
@@ -202,62 +202,78 @@ function switchTab(tabId, element, event) {
     document.getElementById('page-title').innerText = titleMap[tabId];
 
     if (tabId === 'home') {
-        document.getElementById('sidebar-list').innerHTML = '<li>📢 更新日志</li><li>👋 简介</li>';
-        loadChangelog(); 
+        document.getElementById('sidebar-list').innerHTML = '<li>更新日志</li><li>简介</li>';
+        loadHome(); 
     } else {
         fetchArticles(tabId);
     }
 }
 
 // 新增：专门加载更新日志的函数
-async function loadChangelog() {
+async function loadHome() {
     const listContainer = document.getElementById('list-container');
     
+    // 显示加载中骨架
     listContainer.innerHTML = `
         <div class="post-card">
             <h2>站点更新日志</h2>
             <div class="post-meta"><span>正在拉取日志...</span></div>
         </div>
+        <!-- 🌟 修复：去掉了标签内的错误注释 -->
         <div class="post-card">
-            <h2>欢迎来到我的博客</h2>
-            <p style="color: #ccc; line-height: 1.6; margin-top: 10px;">这里是Hilovai的个人自留地，记录代码、画作和生活。</p>
+            <h2>简介</h2>
+            <p style="color: #ccc; margin-top: 10px;">正在拉取简介...</p>
         </div>
     `;
 
     try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/changelog.md`);
-        if (!res.ok) throw new Error('没有更新日志文件');
-        
-        const fileData = await res.json();
-        const rawRes = await fetch(fileData.download_url);
-        const text = await rawRes.text();
+        // 同时发起两个请求，提高加载速度
+        const [logRes, introRes] = await Promise.all([
+            fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/changelog.md`),
+            fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/intro.md`)
+        ]);
 
+        let logHTML = '<p style="color:#888;">暂无更新日志</p>';
+        let introHTML = '<p style="color:#888;">暂无简介</p>';
+
+        // 处理更新日志
+        if (logRes.ok) {
+            const logData = await logRes.json();
+            const logRaw = await fetch(logData.download_url);
+            const logText = await logRaw.text();
+            logHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 14px; max-height: 250px; overflow-y: auto; padding-right: 10px;">${marked.parse(logText)}</div>`;
+        }
+
+        // 处理简介
+        if (introRes.ok) {
+            const introData = await introRes.json();
+            const introRaw = await fetch(introData.download_url);
+            const introText = await introRaw.text();
+            introHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 15px;">${marked.parse(introText)}</div>`;
+        }
+
+        // 渲染最终结果
         listContainer.innerHTML = `
             <div class="post-card" style="border-left: 4px solid var(--accent-color);">
                 <h2>站点更新日志</h2>
-                <div class="markdown-body" style="margin-top: 15px; font-size: 14px; max-height: 300px; overflow-y: auto; padding-right: 10px;">
-                    ${marked.parse(text)}
-                </div>
+                ${logHTML}
             </div>
-            <div class="post-card">
-                <h2>欢迎来到我的博客</h2>
-                <p style="color: #ccc; line-height: 1.6; margin-top: 10px;">这里是Hilovai的个人自留地，记录代码、画作和生活。</p>
+            <div class="post-card" style="border-left: 4px solid var(--text-color);">
+                <h2>简介</h2>
+                ${introHTML}
             </div>
         `;
     } catch (error) {
         console.error(error);
+        // 失败兜底
         listContainer.innerHTML = `
-            <div class="post-card" style="border-left: 4px solid var(--accent-color);">
-                <h2>站点更新日志</h2>
-                <p style="color:#888; margin-top:10px;">暂无更新日志，请在 content/changelog.md 中添加。</p>
-            </div>
             <div class="post-card">
-                <h2>欢迎来到我的博客</h2>
-                <p style="color: #ccc; line-height: 1.6; margin-top: 10px;">这里是Hilovai的个人自留地，记录代码、画作和生活。</p>
+                <h2>简介</h2>
+                <p style="color: #ccc; margin-top: 10px;">欢迎来到我的博客！(拉取简介失败，请检查网络或文件是否存在)</p>
             </div>
         `;
     }
-} // 🌟 修复：只留一个正确的闭合大括号
+}
 
 // 计算并移动滑动块
 function moveIndicator(element) {
