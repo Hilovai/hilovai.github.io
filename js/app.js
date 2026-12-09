@@ -210,69 +210,92 @@ function switchTab(tabId, element, event) {
 }
 
 // 新增：专门加载更新日志的函数
+// 新增：专门加载更新日志和简介的函数（带缓存和加速）
 async function loadHome() {
     const listContainer = document.getElementById('list-container');
     
-    // 显示加载中骨架
-    listContainer.innerHTML = `
-        <div class="post-card">
-            <h2>站点更新日志</h2>
-            <div class="post-meta"><span>正在拉取日志...</span></div>
-        </div>
-        <!-- 🌟 修复：去掉了标签内的错误注释 -->
-        <div class="post-card">
-            <h2>简介</h2>
-            <p style="color: #ccc; margin-top: 10px;">正在拉取简介...</p>
-        </div>
-    `;
+    // 1. 先看看浏览器本地有没有缓存
+    let cachedLog = localStorage.getItem('hilovai_log');
+    let cachedIntro = localStorage.getItem('hilovai_intro');
 
-    try {
-        // 同时发起两个请求，提高加载速度
-        const [logRes, introRes] = await Promise.all([
-            fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/changelog.md`),
-            fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/intro.md`)
-        ]);
-
-        let logHTML = '<p style="color:#888;">暂无更新日志</p>';
-        let introHTML = '<p style="color:#888;">暂无简介</p>';
-
-        // 处理更新日志
-        if (logRes.ok) {
-            const logData = await logRes.json();
-            const logRaw = await fetch(logData.download_url);
-            const logText = await logRaw.text();
-            logHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 14px; max-height: 250px; overflow-y: auto; padding-right: 10px;">${marked.parse(logText)}</div>`;
-        }
-
-        // 处理简介
-        if (introRes.ok) {
-            const introData = await introRes.json();
-            const introRaw = await fetch(introData.download_url);
-            const introText = await introRaw.text();
-            introHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 15px;">${marked.parse(introText)}</div>`;
-        }
-
-        // 渲染最终结果
-        listContainer.innerHTML = `
-            <div class="post-card" style="border-left: 4px solid var(--accent-color);">
-                <h2>站点更新日志</h2>
-                ${logHTML}
-            </div>
-            <div class="post-card" style="border-left: 4px solid var(--text-color);">
-                <h2>简介</h2>
-                ${introHTML}
-            </div>
-        `;
-    } catch (error) {
-        console.error(error);
-        // 失败兜底
+    // 如果有缓存，直接瞬间渲染，一毫秒都不用等！
+    if (cachedLog && cachedIntro) {
+        renderHome(cachedLog, cachedIntro);
+    } else {
+        // 如果没缓存（第一次访问），显示加载中
         listContainer.innerHTML = `
             <div class="post-card">
+                <h2>站点更新日志</h2>
+                <div class="post-meta"><span>正在拉取日志...</span></div>
+            </div>
+            <div class="post-card">
                 <h2>简介</h2>
-                <p style="color: #ccc; margin-top: 10px;">欢迎来到我的博客！(拉取简介失败，请检查网络或文件是否存在)</p>
+                <p style="color: #ccc; margin-top: 10px;">正在拉取简介...</p>
             </div>
         `;
     }
+
+    // 2. 去后台拉取最新的内容（使用国内更稳定的 jsDelivr CDN 加速）
+    // 注意：把 main 换成你的默认分支名，通常是 main 或 master
+    const branch = 'main'; 
+    const cdnBase = `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@${branch}/content/`;
+    
+    try {
+        // 用 allSettled 代替 all，这样即使日志挂了，简介也能正常显示
+        const [logResponse, introResponse] = await Promise.allSettled([
+            fetch(`${cdnBase}changelog.md?t=${Date.now()}`), // 加时间戳防止 CDN 缓存不更新
+            fetch(`${cdnBase}intro.md?t=${Date.now()}`)
+        ]);
+
+        let logHTML = cachedLog || '<p style="color:#888;">暂无更新日志</p>';
+        let introHTML = cachedIntro || '<p style="color:#888;">暂无简介</p>';
+
+        // 处理更新日志
+        if (logResponse.status === 'fulfilled' && logResponse.value.ok) {
+            const logText = await logResponse.value.text();
+            logHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 14px; max-height: 250px; overflow-y: auto; padding-right: 10px;">${marked.parse(logText)}</div>`;
+            localStorage.setItem('hilovai_log', logHTML); // 更新缓存
+        }
+
+        // 处理简介
+        if (introResponse.status === 'fulfilled' && introResponse.value.ok) {
+            const introText = await introResponse.value.text();
+            introHTML = `<div class="markdown-body" style="margin-top: 15px; font-size: 15px;">${marked.parse(introText)}</div>`;
+            localStorage.setItem('hilovai_intro', introHTML); // 更新缓存
+        }
+
+        // 只有在成功拿到新数据时才重新渲染，避免闪烁
+        if (logResponse.status === 'fulfilled' || introResponse.status === 'fulfilled') {
+            renderHome(logHTML, introHTML);
+        }
+
+    } catch (error) {
+        console.error('拉取失败，使用缓存或默认显示', error);
+        // 如果彻底断网了，且本地连缓存都没有，显示兜底提示
+        if (!cachedLog && !cachedIntro) {
+            listContainer.innerHTML = `
+                <div class="post-card" style="border-left: 4px solid var(--accent-color);">
+                    <h2>简介</h2>
+                    <p style="color: #ccc; margin-top: 10px;">网络似乎不太好，加载失败啦，请稍后刷新试试。</p>
+                </div>
+            `;
+        }
+    }
+}
+
+// 辅助渲染函数
+function renderHome(logHTML, introHTML) {
+    const listContainer = document.getElementById('list-container');
+    listContainer.innerHTML = `
+        <div class="post-card" style="border-left: 4px solid var(--accent-color);">
+            <h2>站点更新日志</h2>
+            ${logHTML}
+        </div>
+        <div class="post-card" style="border-left: 4px solid var(--text-color);">
+            <h2>简介</h2>
+            ${introHTML}
+        </div>
+    `;
 }
 
 // 计算并移动滑动块
