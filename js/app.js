@@ -44,7 +44,8 @@ function scrollToTop() {
     setTimeout(() => isAnimating = false, 800);
 }
 
-// 监听全局鼠标滚轮
+let touchStartY = 0
+// 1. 鼠标滚轮事件 (PC端)
 window.addEventListener('wheel', (e) => {
     if (isAnimating) {
         e.preventDefault(); 
@@ -52,7 +53,7 @@ window.addEventListener('wheel', (e) => {
     }
 
     if (!isAtMain) {
-        if (e.deltaY > 0) {
+        if (e.deltaY > 0) { // 往下滚
             e.preventDefault();
             scrollToMain();
         }
@@ -60,7 +61,43 @@ window.addEventListener('wheel', (e) => {
         const isListView = document.getElementById('list-view').style.display !== 'none';
         if (currentTab === 'home' && isListView) {
             const mc = document.querySelector('.main-content');
+            // 如果在首页且滚到了最顶部，再往上滚就回起始页
             if (mc.scrollTop <= 0 && e.deltaY < 0) {
+                e.preventDefault();
+                scrollToTop();
+            }
+        }
+    }
+}, { passive: false });
+
+// 2. 触屏滑动事件 (手机/平板端)
+window.addEventListener('touchstart', (e) => {
+    // 记录手指按下的初始 Y 坐标
+    touchStartY = e.touches[0].clientY;
+}, { passive: false });
+
+window.addEventListener('touchmove', (e) => {
+    if (isAnimating) {
+        e.preventDefault();
+        return;
+    }
+
+    const touchCurrentY = e.touches[0].clientY;
+    const deltaY = touchStartY - touchCurrentY; // 正数代表上滑，负数代表下滑
+
+    // 如果在起始页
+    if (!isAtMain) {
+        if (deltaY > 50) { // 手指上滑超过 50px，进入主页
+            e.preventDefault();
+            scrollToMain();
+        }
+    } else {
+        // 如果在主页
+        const isListView = document.getElementById('list-view').style.display !== 'none';
+        if (currentTab === 'home' && isListView) {
+            const mc = document.querySelector('.main-content');
+            // 如果内容滚到了顶部，且手指快速下滑，退回起始页
+            if (mc.scrollTop <= 0 && deltaY < -50) {
                 e.preventDefault();
                 scrollToTop();
             }
@@ -200,7 +237,6 @@ async function fetchArticles(folder) {
                 }
             };
 
-            // 🌟 去掉了 Emoji，用简单的边框或文字分隔
             card.innerHTML = `
                 <h2>${post.title}</h2>
                 <div class="post-meta">
@@ -242,7 +278,6 @@ function switchTab(tabId, element, event) {
     document.getElementById('page-title').innerText = titleMap[tabId];
 
     if (tabId === 'home') {
-        // 🌟 去掉了 Emoji
         document.getElementById('sidebar-list').innerHTML = '<li>更新日志</li><li>简介</li>';
         loadHome(); 
     } else {
