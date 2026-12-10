@@ -1,0 +1,31 @@
+name: Auto Generate Manifest
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/**/*.md' # 只有当 content 里的 md 文件变动时才触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Run script
+        run: python generate_manifest.py
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add content/manifest.json
+          git commit -m "Auto update manifest" || exit 0
+          git push

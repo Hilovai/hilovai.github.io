@@ -87,11 +87,13 @@ function toggleRain(checkbox) {
 }
 
 function changeThemeColor(color) {
+    // 改变全局主题色变量
     document.documentElement.style.setProperty('--accent-color', color);
+    
+    // 改变导航栏滑动块的颜色
     const r = parseInt(color.slice(1,3), 16);
     const g = parseInt(color.slice(3,5), 16);
     const b = parseInt(color.slice(5,7), 16);
-    
     const indicator = document.getElementById('nav-indicator');
     if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.15)`;
 }
@@ -103,18 +105,18 @@ function changeOpacity(val) {
 // 3. 核心：自动读取 GitHub 文章列表
 async function fetchArticles(folder) {
     const listContainer = document.getElementById('list-container');
-    listContainer.innerHTML = '<div class="empty-state">正在从 GitHub 拉取数据...</div>';
-    
+    listContainer.innerHTML = '<div class="empty-state">正在加载目录...</div>';
     document.getElementById('sidebar-list').innerHTML = '<li>加载中...</li>';
 
     try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/${folder}`);
-        if (!res.ok) throw new Error("找不到文件夹或 API 请求超限");
+        // 1. 读取自动生成的清单文件 (纯本地，秒开)
+        const res = await fetch('./content/manifest.json');
+        if (!res.ok) throw new Error('找不到 manifest.json，请运行 python generate_manifest.py');
         
-        const files = await res.json();
-        const mdFiles = files.filter(f => f.name.endsWith('.md'));
+        const data = await res.json();
+        const posts = data[folder] || []; // 获取对应分类的文章列表
 
-        if (mdFiles.length === 0) {
+        if (posts.length === 0) {
             listContainer.innerHTML = '<div class="empty-state">这里没有内容</div>';
             document.getElementById('sidebar-list').innerHTML = '<li>暂无目录</li>';
             return;
@@ -124,64 +126,39 @@ async function fetchArticles(folder) {
         const sidebarList = document.getElementById('sidebar-list');
         sidebarList.innerHTML = '';
 
-        for (let file of mdFiles) {
-            const rawRes = await fetch(file.download_url);
-            let text = await rawRes.text();
-
-            let title = file.name.replace('.md', ''); 
-            let date = new Date().toISOString().split('T')[0];
-
-            const fileNameDateMatch = file.name.match(/^(\d{4}-\d{2}-\d{2})-(.*)\.md$/);
-            if (fileNameDateMatch) {
-                date = fileNameDateMatch[1];
-                title = fileNameDateMatch[2];
-            }
-            
-            const frontMatterRegex = /^---\n([\s\S]*?)\n---\n/;
-            const match = text.match(frontMatterRegex);
-            if (match) {
-                text = text.replace(frontMatterRegex, '');
-                const yaml = match[1];
-                const titleMatch = yaml.match(/title:\s*(.*)/);
-                const dateMatch = yaml.match(/date:\s*(.*)/);
-                if (titleMatch) title = titleMatch[1].trim();
-                if (dateMatch) date = dateMatch[1].trim();
-            }
-
-            const wordCount = text.length;
-            const readTime = Math.max(1, Math.ceil(wordCount / 400)); 
-
-            const imgMatch = text.match(/!\[.*?\]\((.*?)\)/);
-            let imgSrc = imgMatch ? imgMatch[1] : null;
-            
-            if (imgSrc && imgSrc.startsWith('../../')) {
-                imgSrc = imgSrc.replace('../../', '');
-            }
-
+        // 2. 遍历清单生成卡片
+        for (let post of posts) {
             const card = document.createElement('div');
             card.className = 'post-card';
-            card.onclick = () => openArticle(title, text);
+            
+            // 点击时，动态去读取对应的 .md 文件
+            card.onclick = async () => {
+                listContainer.innerHTML = '<div class="empty-state">加载文章中...</div>';
+                const mdRes = await fetch(`./content/${folder}/${post.filename}`);
+                const mdText = await mdRes.text();
+                openArticle(post.title, mdText);
+            };
+
             card.innerHTML = `
-                <h2>${title}</h2>
+                <h2>${post.title}</h2>
                 <div class="post-meta">
-                    <span>${date}</span>
-                    <span>⏱ ${readTime} 分钟阅读</span>
+                    <span>📅 ${post.date}</span>
+                    <span>⏱️ ${post.readTime} 分钟阅读</span>
                 </div>
-                ${imgSrc ? `<img src="${imgSrc}" class="post-img" alt="封面">` : ''}
+                ${post.imgSrc ? `<img src="${post.imgSrc}" class="post-img" alt="封面">` : ''}
                 <p style="color:#888; font-size:14px;">点击阅读全文...</p>
             `;
             listContainer.appendChild(card);
 
             const li = document.createElement('li');
-            li.innerText = title;
-            li.onclick = () => openArticle(title, text);
+            li.innerText = post.title;
+            li.onclick = card.onclick;
             sidebarList.appendChild(li);
         }
 
     } catch (error) {
         console.error(error);
-        listContainer.innerHTML = '<div class="empty-state">拉取失败，请检查配置或网络。</div>';
-        document.getElementById('sidebar-list').innerHTML = '<li>获取失败</li>';
+        listContainer.innerHTML = '<div class="empty-state">读取失败，请检查 manifest.json 是否存在。</div>';
     }
 }
 
@@ -209,42 +186,39 @@ function switchTab(tabId, element, event) {
     }
 }
 
-// 新增：专门加载更新日志的函数
-// 新增：专门加载更新日志和简介的函数（带缓存和加速）
+function renderHome(logHTML, introHTML) {
+    const listContainer = document.getElementById('list-container');
+    listContainer.innerHTML = `
+        <div class="post-card" style="border-left: 4px solid var(--accent-color);">
+            <h2>站点更新日志</h2>
+            ${logHTML}
+        </div>
+        <div class="post-card" style="border-left: 4px solid var(--text-color);">
+            <h2>简介</h2>
+            ${introHTML}
+        </div>
+    `;
+}
+
+// ================= 2. 极速本地加载 + 缓存 =================
 async function loadHome() {
     const listContainer = document.getElementById('list-container');
     
-    // 1. 先看看浏览器本地有没有缓存
+    // 读取本地缓存
     let cachedLog = localStorage.getItem('hilovai_log');
     let cachedIntro = localStorage.getItem('hilovai_intro');
 
-    // 如果有缓存，直接瞬间渲染，一毫秒都不用等！
+    // 如果有缓存，秒开
     if (cachedLog && cachedIntro) {
         renderHome(cachedLog, cachedIntro);
     } else {
-        // 如果没缓存（第一次访问），显示加载中
-        listContainer.innerHTML = `
-            <div class="post-card">
-                <h2>站点更新日志</h2>
-                <div class="post-meta"><span>正在拉取日志...</span></div>
-            </div>
-            <div class="post-card">
-                <h2>简介</h2>
-                <p style="color: #ccc; margin-top: 10px;">正在拉取简介...</p>
-            </div>
-        `;
+        listContainer.innerHTML = `<div class="empty-state">正在加载...</div>`;
     }
 
-    // 2. 去后台拉取最新的内容（使用国内更稳定的 jsDelivr CDN 加速）
-    // 注意：把 main 换成你的默认分支名，通常是 main 或 master
-    const branch = 'main'; 
-    const cdnBase = `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@${branch}/content/`;
-    
     try {
-        // 用 allSettled 代替 all，这样即使日志挂了，简介也能正常显示
         const [logResponse, introResponse] = await Promise.allSettled([
-            fetch(`${cdnBase}changelog.md?t=${Date.now()}`), // 加时间戳防止 CDN 缓存不更新
-            fetch(`${cdnBase}intro.md?t=${Date.now()}`)
+            fetch('./content/changelog.md'),
+            fetch('./content/intro.md')
         ]);
 
         let logHTML = cachedLog || '<p style="color:#888;">暂无更新日志</p>';
@@ -264,21 +238,13 @@ async function loadHome() {
             localStorage.setItem('hilovai_intro', introHTML); // 更新缓存
         }
 
-        // 只有在成功拿到新数据时才重新渲染，避免闪烁
-        if (logResponse.status === 'fulfilled' || introResponse.status === 'fulfilled') {
-            renderHome(logHTML, introHTML);
-        }
+        // 重新渲染最新内容
+        renderHome(logHTML, introHTML);
 
     } catch (error) {
-        console.error('拉取失败，使用缓存或默认显示', error);
-        // 如果彻底断网了，且本地连缓存都没有，显示兜底提示
+        console.error('读取失败', error);
         if (!cachedLog && !cachedIntro) {
-            listContainer.innerHTML = `
-                <div class="post-card" style="border-left: 4px solid var(--accent-color);">
-                    <h2>简介</h2>
-                    <p style="color: #ccc; margin-top: 10px;">网络似乎不太好，加载失败啦，请稍后刷新试试。</p>
-                </div>
-            `;
+            listContainer.innerHTML = `<div class="empty-state">网络不佳，请稍后再试。</div>`;
         }
     }
 }
