@@ -125,16 +125,27 @@ function renderList(container, posts, isHome = false) {
     posts.forEach(post => {
         const div = document.createElement('div');
         div.className = 'list-item';
+        
         div.onclick = async () => {
             container.innerHTML = '<div class="empty-state">加载中...</div>';
             try {
-                const res = await fetch(`./content/${post.folder || currentTab}/${post.filename}`);
-                if (!res.ok) throw new Error();
-                openArticle(post.title, await res.text());
-            } catch { container.innerHTML = '<div class="empty-state">加载失败，请稍候再试。</div>'; }
+                // 确定文件夹路径
+                const folderPath = post.folder || currentTab;
+                // 对文件名进行编码，防止中文或空格导致 404
+                const encodedFilename = encodeURIComponent(post.filename);
+                const fileUrl = `/content/${folderPath}/${encodedFilename}`;
+                
+                const res = await fetch(fileUrl);
+                if (!res.ok) throw new Error(`请求失败: ${fileUrl} 状态码: ${res.status}`);
+                
+                const mdText = await res.text();
+                openArticle(post.title, mdText);
+            } catch (err) {
+                console.error("文章加载失败:", err);
+                container.innerHTML = `<div class="empty-state">加载失败，请稍候再试。</div>`;
+            }
         };
         
-        // 首页特殊处理，加分区标签
         let titleHTML = post.title;
         if (isHome && post.folder) {
             const tagMap = { articles: '文章', art: '画作', games: '游戏', others: '其他' };
@@ -154,7 +165,7 @@ async function loadHome() {
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
     try {
-        const res = await fetch('./content/manifest.json');
+        const res = await fetch('content/manifest.json');
         if (!res.ok) throw new Error();
         const data = await res.json();
         
@@ -177,7 +188,7 @@ async function fetchArticles(folder) {
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
     try {
-        const res = await fetch('./content/manifest.json');
+        const res = await fetch('content/manifest.json');
         if (!res.ok) throw new Error();
         const data = await res.json();
         renderList(container, data[folder] || []);
