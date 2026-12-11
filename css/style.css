@@ -4,22 +4,24 @@
     --text-shadow: 0 2px 10px rgba(0,0,0,0.9);
     
     /* 动态变量，供设置面板调节 */
-    --box-rgb: 20, 20, 20;
+    --box-rgb: 20, 20, 20; /* 默认底色为深灰色 */
     --box-opacity: 0.75;
     --box-bg: rgba(var(--box-rgb), var(--box-opacity));
     
     --box-border: rgba(255, 255, 255, 0.08);
-    --nav-bg: rgba(122, 137, 255, 0.15);
-    --accent-color: #7a89ff; /* 主题色 */
+    
+    /* 导航栏底色直接跟着全局变量变化 */
+    --nav-bg: rgba(var(--box-rgb), var(--box-opacity)); 
+    
+    --accent-color: #7a89ff; /* 高亮色保留蓝色，用于标签和滑块 */
 }
 
-/* 亮色模式变量（作用域限制了，起始页不受影响） */
+/* 亮色模式变量 */
 html[data-theme="light"] {
     --text-color: #1a202c;
     --text-shadow: 0 2px 10px rgba(255,255,255,0.8);
-    --box-rgb: 255, 255, 255;
+    --box-rgb: 255, 255, 255; /* 亮色模式下，底色自动变成纯白 */
     --box-border: rgba(0, 0, 0, 0.1);
-    --nav-bg: rgba(122, 137, 255, 0.1);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

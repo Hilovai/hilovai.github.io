@@ -150,37 +150,25 @@ function toggleRain(checkbox) {
 }
 
 function changeThemeColor(color) {
-    // 设置全局主题色
-    document.documentElement.style.setProperty('--accent-color', color);
-    
-    // 提取 RGB 数值
+    // 1. 提取 RGB
     const r = parseInt(color.slice(1,3), 16);
     const g = parseInt(color.slice(3,5), 16);
     const b = parseInt(color.slice(5,7), 16);
     
-    // 让导航栏背景使用这个颜色的半透明版，并跟随滑动条控制
+    // 2. 修改全局面板底色
+    document.documentElement.style.setProperty('--box-rgb', `${r}, ${g}, ${b}`);
+    
+    // 3. 保证导航栏和正文框完全同步
     const opacity = getComputedStyle(document.documentElement).getPropertyValue('--box-opacity').trim() || '0.75';
-    // 导航栏稍微降低一点透明度，让它看起来有层次
-    const navOpacity = Math.max(0.1, opacity * 0.3); 
-    
-    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${navOpacity})`);
-    
-    // 导航栏滑块的指示器颜色
-    const indicator = document.getElementById('nav-indicator');
-    if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.25)`;
+    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${opacity})`);
 }
 
 function changeOpacity(val) {
     document.documentElement.style.setProperty('--box-opacity', val);
     
-    // 当拖动透明度时，顺便把导航栏的透明度也刷新一下
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
-    const r = parseInt(color.slice(1,3), 16);
-    const g = parseInt(color.slice(3,5), 16);
-    const b = parseInt(color.slice(5,7), 16);
-    const navOpacity = Math.max(0.1, val * 0.3);
-    
-    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${navOpacity})`);
+    // 透明度改变时，同步更新导航栏底色
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--box-rgb').trim();
+    document.documentElement.style.setProperty('--nav-bg', `rgba(${rgb}, ${val})`);
 }
 
 // 底部按钮操作
