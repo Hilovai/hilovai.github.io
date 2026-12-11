@@ -3,24 +3,20 @@
     --text-color: #ffffff;
     --text-shadow: 0 2px 10px rgba(0,0,0,0.9);
     
-    /* 动态变量，供设置面板调节 */
-    --box-rgb: 20, 20, 20; /* 默认底色为深灰色 */
+    /* 底色 RGB 和透明度 */
+    --box-rgb: 20, 20, 20;
     --box-opacity: 0.75;
     --box-bg: rgba(var(--box-rgb), var(--box-opacity));
+    --nav-bg: rgba(var(--box-rgb), var(--box-opacity)); /* 导航栏同步 */
     
     --box-border: rgba(255, 255, 255, 0.08);
-    
-    /* 导航栏底色直接跟着全局变量变化 */
-    --nav-bg: rgba(var(--box-rgb), var(--box-opacity)); 
-    
-    --accent-color: #7a89ff; /* 高亮色保留蓝色，用于标签和滑块 */
+    --accent-color: #7a89ff; /* 高亮强调色 */
 }
 
-/* 亮色模式变量 */
 html[data-theme="light"] {
     --text-color: #1a202c;
     --text-shadow: 0 2px 10px rgba(255,255,255,0.8);
-    --box-rgb: 255, 255, 255; /* 亮色模式下，底色自动变成纯白 */
+    --box-rgb: 255, 255, 255; /* 亮色模式变成纯白玻璃 */
     --box-border: rgba(0, 0, 0, 0.1);
 }
 
@@ -32,38 +28,33 @@ body {
     background-color: #0f1115;
     color: var(--text-color);
     height: 100vh;
-    overflow: hidden; /* 隐藏原生滚动，由 JS 接管 */
+    overflow: hidden; 
 }
 
+/* 加大宽高，配合视差 */
 .bg-wrapper {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    position: fixed; top: -10vh; left: -10vw; 
+    width: 120vw; height: 120vh;
     background-image: var(--bg-img); background-size: cover; background-position: center;
     z-index: -1;
+    transition: transform 0.1s ease-out;
 }
 #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; filter: blur(2px); opacity: 0.7; }
 #fg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; filter: blur(0px); }
 
-/* ================= 起始页 ================= */
+/* 起始页 */
 #intro-section {
     height: 100vh; width: 100vw;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     position: absolute; top: 0; left: 0; z-index: 10;
-    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1); /* 系统启动般的丝滑 */
-    
-    /* 强制暗色样式，不受亮色主题影响 */
+    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1); 
     color: #ffffff;
     --text-shadow: 0 2px 10px rgba(0,0,0,0.9);
 }
-
-/* 去掉头像白框 */
-.intro-avatar {
-    width: 150px; height: 150px; border-radius: 50%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); /* 只留阴影 */
-    object-fit: cover; margin-bottom: 20px;
-}
+.intro-avatar { width: 150px; height: 150px; border-radius: 50%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); object-fit: cover; margin-bottom: 20px; }
 .intro-title { font-size: 32px; font-weight: 600; text-shadow: var(--text-shadow); margin-bottom: 60px; }
+.intro-subtitle { font-size: 18px; color: #e0e0e0; letter-spacing: 2px; margin-top: -40px; margin-bottom: 60px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
 
-/* 下滑箭头 */
 .scroll-down { position: absolute; bottom: 50px; cursor: pointer; animation: bounce 2s infinite; }
 .scroll-down::before, .scroll-down::after {
     content: ''; display: block; width: 25px; height: 25px;
@@ -72,7 +63,7 @@ body {
 }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(15px); } }
 
-/* ================= 正式页 ================= */
+/* 正式页 */
 #main-section {
     height: 100vh; width: 100vw;
     padding: 20px 40px; display: flex; flex-direction: column;
@@ -83,56 +74,32 @@ body {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 20px; background: var(--nav-bg); backdrop-filter: blur(10px);
     border-radius: 16px; border: 1px solid var(--box-border); margin-bottom: 20px;
+    transition: background 0.3s;
 }
 .nav-left { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.nav-left img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; } /* 去掉边框 */
+.nav-left img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; } 
 .nav-left span { font-weight: bold; font-size: 18px; }
 
-/* 导航栏容器 */
-.nav-links { 
-    display: flex; 
-    gap: 5px; 
-    position: relative; /* 必须相对定位，作为滑动块的参考系 */
-    padding: 5px;
-}
-
-/*  滑动的半透明背景框 */
+.nav-links { display: flex; gap: 5px; position: relative; padding: 5px; }
 .nav-indicator {
-    position: absolute;
-    top: 5px; 
-    bottom: 5px;
-    border-radius: 20px; /* 圆角矩形 */
-    background: rgba(122, 137, 255, 0.15); /* 默认主题色，JS 会接管 */
-    transition: left 0.2s cubic-bezier(0.25, 1, 0.5, 1), width 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-    z-index: 1; /* 在文字下方 */
-    pointer-events: none; /* 防止挡住点击 */
+    position: absolute; top: 5px; bottom: 5px; border-radius: 20px;
+    background: rgba(122, 137, 255, 0.15); /* 会被 JS 替换为强调色 */
+    transition: left 0.2s cubic-bezier(0.25, 1, 0.5, 1), width 0.2s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s;
+    z-index: 1; pointer-events: none;
 }
-
-/* 链接文字 */
 .nav-links a {
-    color: var(--text-color); 
-    text-decoration: none; 
-    font-size: 15px;
-    padding: 8px 16px; 
-    border-radius: 20px; 
-    position: relative; 
-    z-index: 2; /*  文字必须在背景框上方 */
-    transition: color 0.3s;
+    color: var(--text-color); text-decoration: none; font-size: 15px;
+    padding: 8px 16px; border-radius: 20px; position: relative; z-index: 2; transition: color 0.3s;
 }
+.nav-links a.active { color: var(--accent-color); font-weight: bold; }
 
-/* 当前激活状态：只改文字颜色，不要背景了 */
-.nav-links a.active {
-    color: var(--accent-color);
-    font-weight: bold;
-}
-
-/* 布局 */
 .content-layout { flex: 1; display: flex; gap: 25px; width: 100%; max-width: 1600px; margin: 0 auto; overflow: hidden; }
 .sidebar {
-    width: 200px; flex-shrink: 0; background: var(--box-bg); backdrop-filter: blur(12px);
+    flex: 1 1 200px; min-width: 150px; max-width: 250px;
+    background: var(--box-bg); backdrop-filter: blur(12px);
     border-radius: 16px; padding: 20px; border: 1px solid var(--box-border);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); height: fit-content;
-    max-height: 100%; overflow-y: auto;
+    max-height: 100%; overflow-y: auto; transition: background 0.3s;
 }
 .sidebar h3 { margin-bottom: 15px; font-size: 18px; border-bottom: 1px solid var(--box-border); padding-bottom: 10px; }
 .sidebar ul { list-style: none; }
@@ -140,28 +107,13 @@ body {
 .sidebar li:hover { color: var(--accent-color); opacity: 1; }
 
 .main-content {
-    flex: 1; background: var(--box-bg); backdrop-filter: blur(12px);
+    flex: 3 1 600px; background: var(--box-bg); backdrop-filter: blur(12px);
     border-radius: 16px; padding: 30px; border: 1px solid var(--box-border);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); position: relative;
-    overflow-y: auto; /* 内部滚动 */
+    overflow-y: auto; transition: background 0.3s;
 }
 .page-title { margin-bottom: 20px; font-size: 24px; font-weight: bold; border-bottom: 1px solid var(--box-border); padding-bottom: 10px; }
 
-/* 文章列表卡片 */
-.post-list { display: flex; flex-direction: column; gap: 15px; }
-.post-card {
-    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--box-border);
-    border-radius: 12px; padding: 20px; cursor: pointer; transition: transform 0.2s, background 0.2s;
-}
-html[data-theme="light"] .post-card { background: rgba(0, 0, 0, 0.02); }
-.post-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
-html[data-theme="light"] .post-card:hover { background: rgba(0, 0, 0, 0.05); }
-
-.post-card h2 { font-size: 20px; margin-bottom: 8px; }
-.post-meta { font-size: 12px; color: #888; margin-bottom: 12px; display: flex; gap: 15px; }
-.post-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
-
-/* 阅读界面返回按钮 */
 .back-btn {
     background: transparent; color: var(--text-color); border: 1px solid var(--text-color);
     padding: 6px 15px; border-radius: 20px; cursor: pointer; font-size: 13px; opacity: 0.7; transition: 0.2s;
@@ -169,14 +121,29 @@ html[data-theme="light"] .post-card:hover { background: rgba(0, 0, 0, 0.05); }
 .back-btn:hover { opacity: 1; }
 .empty-state { color: #888; text-align: center; padding: 40px; }
 
-/* ================= 设置模态框 ================= */
-.settings-btn {
-    position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px;
-    border-radius: 50%; background: var(--nav-bg); border: 1px solid var(--box-border);
-    cursor: pointer; z-index: 20; display: flex; align-items: center; justify-content: center;
-    font-size: 24px; color: var(--text-color); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+/* 极简列表 */
+.post-list { display: flex; flex-direction: column; gap: 0; }
+.list-item {
+    padding: 15px 10px; border-bottom: 1px solid var(--box-border);
+    cursor: pointer; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; border-radius: 8px;
+}
+.list-item:hover { background: rgba(255, 255, 255, 0.05); }
+html[data-theme="light"] .list-item:hover { background: rgba(0, 0, 0, 0.03); }
+.item-title { font-size: 16px; font-weight: 500; color: var(--text-color); display: flex; align-items: center; }
+.item-date { font-size: 13px; color: #888; white-space: nowrap; }
+.item-tag {
+    font-size: 12px; color: var(--accent-color); background: rgba(122, 137, 255, 0.15);
+    padding: 2px 8px; border-radius: 4px; margin-right: 10px; border: 1px solid var(--accent-color);
 }
 
+/* 设置面板 */
+.settings-btn {
+    position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px;
+    border-radius: 50%; background: var(--box-bg); backdrop-filter: blur(10px);
+    border: 1px solid var(--box-border); cursor: pointer; z-index: 20; 
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--text-color); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
 .settings-modal {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
@@ -184,28 +151,17 @@ html[data-theme="light"] .post-card:hover { background: rgba(0, 0, 0, 0.05); }
     opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
 .settings-modal.show { opacity: 1; pointer-events: auto; }
-
 .settings-content {
     background: var(--box-bg); backdrop-filter: blur(20px);
     border: 1px solid var(--box-border); border-radius: 20px;
     padding: 30px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
 }
 .settings-content h2 { margin-bottom: 20px; text-align: center; }
-.setting-item {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; font-size: 15px;
-}
-.setting-item button {
-    background: var(--accent-color); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer;
-}
+.setting-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 15px; }
+.setting-item button { background: var(--accent-color); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
 .setting-item input[type="color"] { width: 40px; height: 30px; border: none; background: transparent; cursor: pointer; }
 .setting-item input[type="range"] { width: 120px; }
-.close-settings {
-    width: 100%; padding: 10px; border: none; border-radius: 10px;
-    background: var(--accent-color); color: #fff; font-size: 16px; cursor: pointer; margin-top: 10px;
-}
 
-/* 开关样式 */
 .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
@@ -213,180 +169,28 @@ html[data-theme="light"] .post-card:hover { background: rgba(0, 0, 0, 0.05); }
 input:checked + .slider { background-color: var(--accent-color); }
 input:checked + .slider:before { transform: translateX(20px); }
 
-/* Markdown 适配 */
-.markdown-body { background: transparent !important; color: var(--text-color) !important; }
-html[data-theme="light"] .markdown-body { color: #333 !important; }
-
-/* ================= 弹性布局与响应式优化 ================= */
-
-/* 1. 让侧边栏支持弹性缩放，不再写死 200px */
-.sidebar {
-    flex: 1 1 200px;       /* 弹性放大/缩小，基准宽度 200px */
-    min-width: 150px;      /* 最小不能小于 150px */
-    max-width: 250px;      /* 最大不能超过 250px */
-    background: var(--box-bg); backdrop-filter: blur(12px);
-    border-radius: 16px; padding: 20px; border: 1px solid var(--box-border);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); height: fit-content;
-    max-height: 100%; overflow-y: auto;
-}
-
-.main-content {
-    flex: 3 1 600px;       /* 正文占据更多弹性空间 */
-}
-
-/* 2. 针对平板和手机端（屏幕宽度小于 768px）重写布局 */
-@media (max-width: 768px) {
-    /* 修改 body，解决手机浏览器 100vh 带来的底部白边问题 */
-    body {
-        height: 100dvh;
-        overflow: hidden;
-    }
-
-    /* 主页面高度适配 */
-    #main-section {
-        padding: 10px;
-    }
-
-    /* 顶部导航栏改成上下两行 */
-    .top-nav {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 10px;
-    }
-
-    /* 导航链接允许横向滑动，不换行 */
-    .nav-links {
-        width: 100%;
-        overflow-x: auto;
-        justify-content: flex-start;
-        padding-bottom: 5px;
-    }
-    .nav-links::-webkit-scrollbar { display: none; } /* 隐藏横向滚动条 */
-
-    /* 内容区变成上下堆叠 */
-    .content-layout {
-        flex-direction: column;
-        gap: 10px;
-        overflow-y: auto; /* 手机端允许整体上下滑动 */
-    }
-
-    /* 侧边栏在手机上占满全宽，高度自适应 */
-    .sidebar {
-        width: 100%;
-        max-width: 100%;
-        min-width: 100%;
-        max-height: 150px; /* 限制高度，防止把正文挤下去 */
-    }
-
-    /* 正文区在手机上占满全宽 */
-    .main-content {
-        width: 100%;
-        padding: 15px;
-        min-height: 400px;
-    }
-}
-/* ================= 极简列表样式 ================= */
-.post-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0; /* 去掉间隙，改用下划线分隔 */
-}
-.list-item {
-    padding: 15px 10px;
-    border-bottom: 1px solid var(--box-border);
-    cursor: pointer;
-    transition: background 0.2s;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 8px;
-}
-.list-item:hover {
-    background: rgba(255, 255, 255, 0.05);
-}
-html[data-theme="light"] .list-item:hover {
-    background: rgba(0, 0, 0, 0.03);
-}
-.item-title {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text-color);
-}
-.item-date {
-    font-size: 13px;
-    color: #888;
-    white-space: nowrap;
-}
-/* 如果是首页，加个分区标签 */
-.item-tag {
-    font-size: 12px;
-    color: var(--accent-color);
-    background: rgba(122, 137, 255, 0.1);
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-right: 10px;
-}
-
-/* ================= 布局与视差 ================= */
-/* 侧边栏隐藏时，正文自动放大 */
-.content-layout {
-    display: flex;
-    gap: 25px;
-    width: 100%;
-    max-width: 1600px;
-    margin: 0 auto;
-    overflow: hidden;
-}
-
-/* 视差背景图 CSS 准备 */
-.bg-wrapper {
-    position: fixed; top: -5vh; left: -5vw; 
-    width: 110vw; height: 110vh; /* 宽高稍微大于屏幕，防止视差移动时露出黑边 */
-    background-image: var(--bg-img); background-size: cover; background-position: center;
-    z-index: -1;
-    transition: transform 0.1s ease-out; /* 让鼠标移动时的跟随更柔和 */
-}
-
-/* 手机端适配修正 */
-@media (max-width: 768px) {
-    .list-item { flex-direction: column; align-items: flex-start; gap: 5px; }
-    .item-date { margin-top: 5px; }
-}
-.intro-subtitle {
-    font-size: 18px;
-    color: #e0e0e0;
-    letter-spacing: 2px;
-    margin-top: -40px; /* 把间距往上收一点，靠近主标题 */
-    margin-bottom: 60px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
-}
-.settings-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 25px;
-}
-.settings-actions button {
-    flex: 1;
-    padding: 8px 0;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: opacity 0.2s;
-}
+.settings-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 25px; }
+.settings-actions button { flex: 1; padding: 8px 0; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; transition: opacity 0.2s; }
 .settings-actions button:hover { opacity: 0.8; }
 .btn-default { background: rgba(255, 255, 255, 0.1); color: var(--text-color); border: 1px solid var(--box-border) !important; }
 .btn-cancel { background: #444; color: #fff; }
 html[data-theme="light"] .btn-cancel { background: #ccc; color: #333; }
 .btn-save { background: var(--accent-color); color: #fff; font-weight: bold; }
 
-/* ================= 取消 Markdown 标题自带的下划线 ================= */
-.markdown-body h1,
-.markdown-body h2 {
-    border-bottom: none !important; /* 去除分割线 */
-    padding-bottom: 0 !important;   /* 去除因为分割线而多出来的底部留白 */
-    margin-top: 30px !important;    /* 用上边距拉开标题和上文的距离 */
-    margin-bottom: 15px !important;
+.markdown-body { background: transparent !important; color: var(--text-color) !important; }
+html[data-theme="light"] .markdown-body { color: #333 !important; }
+.markdown-body h1, .markdown-body h2 { border-bottom: none !important; padding-bottom: 0 !important; margin-top: 30px !important; margin-bottom: 15px !important; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+    body { height: 100dvh; }
+    #main-section { padding: 10px; }
+    .top-nav { flex-direction: column; align-items: flex-start; gap: 10px; padding: 10px; }
+    .nav-links { width: 100%; overflow-x: auto; justify-content: flex-start; padding-bottom: 5px; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .content-layout { flex-direction: column; gap: 10px; overflow-y: auto; }
+    .sidebar { width: 100%; max-width: 100%; min-width: 100%; max-height: 150px; }
+    .main-content { width: 100%; padding: 15px; min-height: 400px; }
+    .list-item { flex-direction: column; align-items: flex-start; gap: 5px; }
+    .item-date { margin-top: 5px; }
 }

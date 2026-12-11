@@ -4,21 +4,19 @@ const GITHUB_REPO = "hilovai.github.io";
 window.rainEnabled = true;
 let currentTab = 'home';
 let isAnimating = false;
-let currentTabController = null; // 用于取消上一次没请求完的任务
+let currentTabController = null; 
 let isAtMain = false; 
 
 const introSection = document.getElementById('intro-section');
 const mainSection = document.getElementById('main-section');
 const sidebar = document.getElementById('sidebar');
 
-// 初始化主页面位置
 mainSection.style.transform = 'translateY(100vh)';
 
-// ================= 1. 起始页：动态问候语与视差效果 =================
+// ================= 1. 起始页：动态问候语与视差 =================
 function updateGreeting() {
     const hour = new Date().getHours();
     let text = "你好！";
-    
     if (hour >= 0 && hour < 5) text = "凌晨了，快点睡觉吧。";
     else if (hour >= 5 && hour < 9) text = "早上好！";
     else if (hour >= 9 && hour < 12) text = "上午好！";
@@ -26,16 +24,15 @@ function updateGreeting() {
     else if (hour >= 14 && hour < 18) text = "下午好！";
     else if (hour >= 18 && hour < 22) text = "晚上好！";
     else text = "夜深了，注意休息。";
-
     document.getElementById('greeting-text').innerText = text;
 }
 
-// 背景视差效果 (只在起始页生效)
+// 🌟 视差效果增强（除数从 60 改成 20，移动幅度更大）
 document.addEventListener('mousemove', (e) => {
-    if (isAtMain) return; // 如果到了主页面，不触发
+    if (isAtMain) return; 
     const bg = document.querySelector('.bg-wrapper');
-    const x = (window.innerWidth / 2 - e.clientX) / 60; // 除以60控制移动幅度
-    const y = (window.innerHeight / 2 - e.clientY) / 60;
+    const x = (window.innerWidth / 2 - e.clientX) / 20; 
+    const y = (window.innerHeight / 2 - e.clientY) / 20;
     bg.style.transform = `translate(${x}px, ${y}px)`;
 });
 
@@ -43,31 +40,25 @@ document.addEventListener('mousemove', (e) => {
 function scrollToMain() {
     if (isAtMain || isAnimating) return;
     isAnimating = true; isAtMain = true;
-    
     introSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     mainSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     introSection.style.transform = 'translateY(-100%)';
     mainSection.style.transform = 'translateY(0)';
-    
-    // 视差复位，避免主页背景偏移
     document.querySelector('.bg-wrapper').style.transform = 'translate(0, 0)';
-    
     setTimeout(() => isAnimating = false, 800);
 }
 
 function scrollToTop() {
     if (!isAtMain || isAnimating) return;
     isAnimating = true; isAtMain = false;
-    
     introSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     mainSection.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1)';
     introSection.style.transform = 'translateY(0)';
     mainSection.style.transform = 'translateY(100%)';
-    
     setTimeout(() => isAnimating = false, 800);
 }
 
-// 滚轮与触屏监听(代码不变，直接沿用之前的)
+// 滚轮与触屏
 let touchStartY = 0;
 window.addEventListener('wheel', (e) => {
     if (isAnimating) { e.preventDefault(); return; }
@@ -97,27 +88,19 @@ window.addEventListener('touchmove', (e) => {
     }
 }, { passive: false });
 
-// ================= 2. 设置面板与状态管理 =================
-
-// 默认设置
+// ================= 2. 设置面板 =================
 const defaultSettings = { theme: 'dark', rain: true, color: '#7a89ff', opacity: '0.75' };
-// 当前生效的设置（从 localStorage 读，没有就用默认）
 let currentSettings = JSON.parse(localStorage.getItem('hilovai_settings')) || { ...defaultSettings };
-// 临时设置（用于取消回滚）
 let tempSettings = { ...currentSettings };
 
-// 应用设置的函数
 function applySettings(settings, updateUI = false) {
-    if (settings.theme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-    }
+    if (settings.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
     
     window.rainEnabled = settings.rain;
     if (updateUI) document.getElementById('rain-toggle').checked = settings.rain;
 
-    // 这两个函数现在会同时管主色调、侧边栏、正文框和导航栏
+    // 将强调色和透明度分开处理！
     changeThemeColor(settings.color);
     changeOpacity(settings.opacity);
     
@@ -127,77 +110,63 @@ function applySettings(settings, updateUI = false) {
     }
 }
 
-// 打开/关闭面板
 function toggleSettings() {
     const modal = document.getElementById('settings-modal');
     if (!modal.classList.contains('show')) {
-        // 如果是要打开面板，先把当前生效的设置备份到临时变量
         tempSettings = { ...currentSettings };
-        applySettings(tempSettings, true); // 同步 UI 控件
+        applySettings(tempSettings, true); 
     }
     modal.classList.toggle('show');
 }
 
-// 面板内的交互（只改临时状态，实时预览，不保存）
 function toggleTheme() {
     tempSettings.theme = tempSettings.theme === 'light' ? 'dark' : 'light';
     applySettings(tempSettings);
 }
-
 function toggleRain(checkbox) {
     tempSettings.rain = checkbox.checked;
     applySettings(tempSettings);
 }
 
+// 🌟 修正：只改强调色，绝不碰底色
 function changeThemeColor(color) {
-    // 1. 提取 RGB
+    tempSettings.color = color;
+    document.documentElement.style.setProperty('--accent-color', color);
+    
     const r = parseInt(color.slice(1,3), 16);
     const g = parseInt(color.slice(3,5), 16);
     const b = parseInt(color.slice(5,7), 16);
     
-    // 2. 修改全局面板底色
-    document.documentElement.style.setProperty('--box-rgb', `${r}, ${g}, ${b}`);
-    
-    // 3. 保证导航栏和正文框完全同步
-    const opacity = getComputedStyle(document.documentElement).getPropertyValue('--box-opacity').trim() || '0.75';
-    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${opacity})`);
+    // 导航栏滑块颜色跟着变
+    const indicator = document.getElementById('nav-indicator');
+    if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.2)`;
 }
 
+// 🌟 修正：只改透明度，底色逻辑全交给 CSS 变量管理
 function changeOpacity(val) {
+    tempSettings.opacity = val;
     document.documentElement.style.setProperty('--box-opacity', val);
-    
-    // 透明度改变时，同步更新导航栏底色
-    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--box-rgb').trim();
-    document.documentElement.style.setProperty('--nav-bg', `rgba(${rgb}, ${val})`);
 }
 
-// 底部按钮操作
 function resetSettings() {
     tempSettings = { ...defaultSettings };
     applySettings(tempSettings, true);
 }
-
 function cancelSettings() {
-    // 放弃修改，把 UI 和界面全部恢复成打开前的样子
     applySettings(currentSettings, true);
     toggleSettings(); 
 }
-
 function saveSettings() {
-    // 将临时状态保存为当前生效状态
     currentSettings = { ...tempSettings };
     localStorage.setItem('hilovai_settings', JSON.stringify(currentSettings));
     toggleSettings();
 }
 
-// 初始化：页面加载时应用用户保存的设置
 window.addEventListener('DOMContentLoaded', () => {
     applySettings(currentSettings, true);
 });
 
-// ================= 3. 页面渲染逻辑 =================
-
-// 极简列表渲染工具
+// ================= 3. 渲染逻辑 =================
 function renderList(container, posts, isHome = false) {
     if (posts.length === 0) {
         container.innerHTML = '<div class="empty-state">这里没有内容</div>';
@@ -210,23 +179,16 @@ function renderList(container, posts, isHome = false) {
         div.className = 'list-item';
         
         div.onclick = async () => {
-            // 点击文章时，也掐死列表的请求
             if (currentTabController) currentTabController.abort();
-            
             container.innerHTML = '<div class="empty-state">加载中...</div>';
             try {
                 const folderPath = post.folder || currentTab;
                 let filename = post.filename;
                 if (!filename.endsWith('.md')) filename += '.md';
-                const fileUrl = `/content/${folderPath}/${filename}`;
-                
-                const res = await fetch(fileUrl);
-                if (!res.ok) throw new Error(`HTTP 错误! 状态码: ${res.status}`);
-                
-                const mdText = await res.text();
-                openArticle(post.title, mdText);
+                const res = await fetch(`content/${folderPath}/${filename}`);
+                if (!res.ok) throw new Error();
+                openArticle(post.title, await res.text());
             } catch (err) {
-                console.error("❌ 加载文章失败:", err);
                 container.innerHTML = `<div class="empty-state">加载失败，请稍候再试。</div>`;
             }
         };
@@ -245,18 +207,13 @@ function renderList(container, posts, isHome = false) {
     });
 }
 
-// 读取首页
 async function loadHome() {
-    // 掐死上一个还没完成的请求
     if (currentTabController) currentTabController.abort();
     currentTabController = new AbortController();
-    const signal = currentTabController.signal;
-
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
-    
     try {
-        const res = await fetch('/content/manifest.json', { signal });
+        const res = await fetch('content/manifest.json', { signal: currentTabController.signal });
         if (!res.ok) throw new Error();
         const data = await res.json();
         
@@ -266,35 +223,24 @@ async function loadHome() {
         }
         allPosts.sort((a, b) => new Date(b.date) - new Date(a.date));
         const latestPosts = allPosts.slice(0, 5);
-        
-        // 再确认一下：如果用户已经切走了，就不渲染了
         if (currentTab !== 'home') return;
-        
         renderList(container, latestPosts, true);
     } catch (err) {
-        if (err.name === 'AbortError') return; // 如果是被主动掐死的，直接忽略
+        if (err.name === 'AbortError') return;
         container.innerHTML = '<div class="empty-state">加载失败，请稍候再试。</div>';
     }
 }
 
-// 读取具体分区
 async function fetchArticles(folder) {
-    // 掐死上一个请求
     if (currentTabController) currentTabController.abort();
     currentTabController = new AbortController();
-    const signal = currentTabController.signal;
-
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
-    
     try {
-        const res = await fetch('/content/manifest.json', { signal });
+        const res = await fetch('content/manifest.json', { signal: currentTabController.signal });
         if (!res.ok) throw new Error();
         const data = await res.json();
-        
-        // 如果用户已经切到别的 Tab 了，直接放弃渲染
         if (currentTab !== folder) return;
-        
         renderList(container, data[folder] || []);
     } catch (err) {
         if (err.name === 'AbortError') return;
@@ -302,7 +248,6 @@ async function fetchArticles(folder) {
     }
 }
 
-// 加载关于页
 async function loadAbout() {
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
@@ -324,7 +269,7 @@ async function loadAbout() {
     }
 }
 
-// ================= 4. Tab 切换与阅读界面 =================
+// ================= 4. Tab 切换与阅读 =================
 function switchTab(tabId, element, event) {
     if (event) event.preventDefault(); 
     currentTab = tabId;
@@ -333,9 +278,8 @@ function switchTab(tabId, element, event) {
     if(element) element.classList.add('active');
     moveIndicator(element); 
 
-    // 列表页隐藏侧边栏和返回按钮
     sidebar.style.display = 'none';
-    document.getElementById('main-content').style.flex = '1'; // 占满
+    document.getElementById('main-content').style.flex = '1';
     document.getElementById('reading-view').style.display = 'none';
     document.getElementById('list-view').style.display = 'block';
     
@@ -348,15 +292,17 @@ function switchTab(tabId, element, event) {
 }
 
 function openArticle(title, markdownText) {
-    // 打开文章时：隐藏列表，显示阅读和侧边栏
     document.getElementById('list-view').style.display = 'none';
     document.getElementById('reading-view').style.display = 'block';
     sidebar.style.display = 'block'; 
-    document.getElementById('main-content').style.flex = '3'; // 缩小正文
+    document.getElementById('main-content').style.flex = '3';
 
     document.getElementById('article-title').innerText = title;
     const contentDiv = document.getElementById('dynamic-content');
-    contentDiv.innerHTML = marked.parse(markdownText);
+    
+    // 图片路径纠正
+    let cleanText = markdownText.replace(/(?:\.\.\/)+images\//g, 'images/').replace(/\/images\//g, 'images/');
+    contentDiv.innerHTML = marked.parse(cleanText);
 
     const headings = contentDiv.querySelectorAll('h1, h2, h3');
     const sidebarList = document.getElementById('sidebar-list');
@@ -379,7 +325,6 @@ function closeArticle(event) {
     if (event) event.preventDefault();
     document.getElementById('reading-view').style.display = 'none';
     document.getElementById('list-view').style.display = 'block';
-    // 返回列表时，隐藏侧边栏
     sidebar.style.display = 'none';
     document.getElementById('main-content').style.flex = '1';
     
@@ -387,7 +332,6 @@ function closeArticle(event) {
     else if (currentTab === 'home') loadHome();
 }
 
-// 计算滑动块
 function moveIndicator(element) {
     if (!element) return;
     const indicator = document.getElementById('nav-indicator');
@@ -396,9 +340,8 @@ function moveIndicator(element) {
     indicator.style.width = `${element.offsetWidth}px`;
 }
 
-// 初始化
 window.onload = () => {
-    updateGreeting(); // 初始化问候语
+    updateGreeting(); 
     const homeLink = document.querySelector('.nav-links a[data-tab="home"]');
     switchTab('home', homeLink, null);
     
