@@ -4,6 +4,7 @@ const GITHUB_REPO = "hilovai.github.io";
 window.rainEnabled = true;
 let currentTab = 'home';
 let isAnimating = false;
+let currentTabController = null; // 用于取消上一次没请求完的任务
 let isAtMain = false; 
 
 const introSection = document.getElementById('intro-section');
@@ -221,21 +222,23 @@ function renderList(container, posts, isHome = false) {
         div.className = 'list-item';
         
         div.onclick = async () => {
+            // 点击文章时，也掐死列表的请求
+            if (currentTabController) currentTabController.abort();
+            
             container.innerHTML = '<div class="empty-state">加载中...</div>';
             try {
-                // 确定文件夹路径
                 const folderPath = post.folder || currentTab;
-                // 对文件名进行编码，防止中文或空格导致 404
-                const encodedFilename = encodeURIComponent(post.filename);
-                const fileUrl = `/content/${folderPath}/${encodedFilename}`;
+                let filename = post.filename;
+                if (!filename.endsWith('.md')) filename += '.md';
+                const fileUrl = `/content/${folderPath}/${filename}`;
                 
                 const res = await fetch(fileUrl);
-                if (!res.ok) throw new Error(`请求失败: ${fileUrl} 状态码: ${res.status}`);
+                if (!res.ok) throw new Error(`HTTP 错误! 状态码: ${res.status}`);
                 
                 const mdText = await res.text();
                 openArticle(post.title, mdText);
             } catch (err) {
-                console.error("文章加载失败:", err);
+                console.error("❌ 加载文章失败:", err);
                 container.innerHTML = `<div class="empty-state">加载失败，请稍候再试。</div>`;
             }
         };
@@ -254,12 +257,18 @@ function renderList(container, posts, isHome = false) {
     });
 }
 
-// 加载首页 (最新文章)
+// 读取首页
 async function loadHome() {
+    // 掐死上一个还没完成的请求
+    if (currentTabController) currentTabController.abort();
+    currentTabController = new AbortController();
+    const signal = currentTabController.signal;
+
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
+    
     try {
-        const res = await fetch('content/manifest.json');
+        const res = await fetch('/content/manifest.json', { signal });
         if (!res.ok) throw new Error();
         const data = await res.json();
         
@@ -267,26 +276,40 @@ async function loadHome() {
         for (let key in data) {
             data[key].forEach(post => { post.folder = key; allPosts.push(post); });
         }
-        // 按日期倒序排列，取前 5 篇
         allPosts.sort((a, b) => new Date(b.date) - new Date(a.date));
         const latestPosts = allPosts.slice(0, 5);
         
+        // 再确认一下：如果用户已经切走了，就不渲染了
+        if (currentTab !== 'home') return;
+        
         renderList(container, latestPosts, true);
-    } catch {
+    } catch (err) {
+        if (err.name === 'AbortError') return; // 如果是被主动掐死的，直接忽略
         container.innerHTML = '<div class="empty-state">加载失败，请稍候再试。</div>';
     }
 }
 
-// 加载具体分区
+// 读取具体分区
 async function fetchArticles(folder) {
+    // 掐死上一个请求
+    if (currentTabController) currentTabController.abort();
+    currentTabController = new AbortController();
+    const signal = currentTabController.signal;
+
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
+    
     try {
-        const res = await fetch('content/manifest.json');
+        const res = await fetch('/content/manifest.json', { signal });
         if (!res.ok) throw new Error();
         const data = await res.json();
+        
+        // 如果用户已经切到别的 Tab 了，直接放弃渲染
+        if (currentTab !== folder) return;
+        
         renderList(container, data[folder] || []);
-    } catch {
+    } catch (err) {
+        if (err.name === 'AbortError') return;
         container.innerHTML = '<div class="empty-state">加载失败，请稍候再试。</div>';
     }
 }
