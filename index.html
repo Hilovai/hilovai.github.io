@@ -94,7 +94,12 @@
                 <span>窗口透明度</span>
                 <input type="range" id="opacity-slider" min="0.1" max="1" step="0.05" value="0.75" oninput="changeOpacity(this.value)">
             </div>
-            <button class="close-settings" onclick="toggleSettings()">保存并关闭</button>
+                        <!-- 把原来的 close-settings 按钮替换成这一排 -->
+            <div class="settings-actions">
+                <button class="btn-default" onclick="resetSettings()">恢复默认</button>
+                <button class="btn-cancel" onclick="cancelSettings()">取消</button>
+                <button class="btn-save" onclick="saveSettings()">保存</button>
+            </div>
         </div>
     </div>
 

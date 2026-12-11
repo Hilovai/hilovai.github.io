@@ -96,21 +96,95 @@ window.addEventListener('touchmove', (e) => {
     }
 }, { passive: false });
 
-// ================= 2. 设置面板 =================
-function toggleSettings() { document.getElementById('settings-modal').classList.toggle('show'); }
-function toggleTheme() {
-    const html = document.documentElement;
-    if (html.getAttribute('data-theme') === 'light') html.removeAttribute('data-theme');
-    else html.setAttribute('data-theme', 'light');
-}
-function toggleRain(checkbox) { window.rainEnabled = checkbox.checked; }
-function changeThemeColor(color) {
-    document.documentElement.style.setProperty('--accent-color', color);
-    const r = parseInt(color.slice(1,3), 16), g = parseInt(color.slice(3,5), 16), b = parseInt(color.slice(5,7), 16);
+// ================= 2. 设置面板与状态管理 =================
+
+// 默认设置
+const defaultSettings = { theme: 'dark', rain: true, color: '#7a89ff', opacity: '0.75' };
+// 当前生效的设置（从 localStorage 读，没有就用默认）
+let currentSettings = JSON.parse(localStorage.getItem('hilovai_settings')) || { ...defaultSettings };
+// 临时设置（用于取消回滚）
+let tempSettings = { ...currentSettings };
+
+// 应用设置的函数
+function applySettings(settings, updateUI = false) {
+    // 1. 主题
+    if (settings.theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    
+    // 2. 下雨
+    window.rainEnabled = settings.rain;
+    if (updateUI) document.getElementById('rain-toggle').checked = settings.rain;
+
+    // 3. 主题色
+    document.documentElement.style.setProperty('--accent-color', settings.color);
+    const r = parseInt(settings.color.slice(1,3), 16), g = parseInt(settings.color.slice(3,5), 16), b = parseInt(settings.color.slice(5,7), 16);
     const indicator = document.getElementById('nav-indicator');
     if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.15)`;
+    if (updateUI) document.getElementById('theme-color').value = settings.color;
+
+    // 4. 透明度
+    document.documentElement.style.setProperty('--box-opacity', settings.opacity);
+    if (updateUI) document.getElementById('opacity-slider').value = settings.opacity;
 }
-function changeOpacity(val) { document.documentElement.style.setProperty('--box-opacity', val); }
+
+// 打开/关闭面板
+function toggleSettings() {
+    const modal = document.getElementById('settings-modal');
+    if (!modal.classList.contains('show')) {
+        // 如果是要打开面板，先把当前生效的设置备份到临时变量
+        tempSettings = { ...currentSettings };
+        applySettings(tempSettings, true); // 同步 UI 控件
+    }
+    modal.classList.toggle('show');
+}
+
+// 面板内的交互（只改临时状态，实时预览，不保存）
+function toggleTheme() {
+    tempSettings.theme = tempSettings.theme === 'light' ? 'dark' : 'light';
+    applySettings(tempSettings);
+}
+
+function toggleRain(checkbox) {
+    tempSettings.rain = checkbox.checked;
+    applySettings(tempSettings);
+}
+
+function changeThemeColor(color) {
+    tempSettings.color = color;
+    applySettings(tempSettings);
+}
+
+function changeOpacity(val) {
+    tempSettings.opacity = val;
+    applySettings(tempSettings);
+}
+
+// 底部按钮操作
+function resetSettings() {
+    tempSettings = { ...defaultSettings };
+    applySettings(tempSettings, true);
+}
+
+function cancelSettings() {
+    // 放弃修改，把 UI 和界面全部恢复成打开前的样子
+    applySettings(currentSettings, true);
+    toggleSettings(); 
+}
+
+function saveSettings() {
+    // 将临时状态保存为当前生效状态
+    currentSettings = { ...tempSettings };
+    localStorage.setItem('hilovai_settings', JSON.stringify(currentSettings));
+    toggleSettings();
+}
+
+// 初始化：页面加载时应用用户保存的设置
+window.addEventListener('DOMContentLoaded', () => {
+    applySettings(currentSettings, true);
+});
 
 // ================= 3. 页面渲染逻辑 =================
 
