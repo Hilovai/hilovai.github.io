@@ -192,7 +192,7 @@ async function loadAbout() {
     container.innerHTML = '<div class="empty-state">正在加载...</div>';
     try {
         const [introRes, logRes] = await Promise.allSettled([
-            fetch('./content/intro.md'), fetch('./content/changelog.md')
+            fetch('content/intro.md'), fetch('content/changelog.md')
         ]);
         let html = '';
         if (introRes.status === 'fulfilled' && introRes.value.ok) {
