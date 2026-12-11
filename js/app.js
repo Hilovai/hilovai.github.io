@@ -107,27 +107,23 @@ let tempSettings = { ...currentSettings };
 
 // 应用设置的函数
 function applySettings(settings, updateUI = false) {
-    // 1. 主题
     if (settings.theme === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
     } else {
         document.documentElement.removeAttribute('data-theme');
     }
     
-    // 2. 下雨
     window.rainEnabled = settings.rain;
     if (updateUI) document.getElementById('rain-toggle').checked = settings.rain;
 
-    // 3. 主题色
-    document.documentElement.style.setProperty('--accent-color', settings.color);
-    const r = parseInt(settings.color.slice(1,3), 16), g = parseInt(settings.color.slice(3,5), 16), b = parseInt(settings.color.slice(5,7), 16);
-    const indicator = document.getElementById('nav-indicator');
-    if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.15)`;
-    if (updateUI) document.getElementById('theme-color').value = settings.color;
-
-    // 4. 透明度
-    document.documentElement.style.setProperty('--box-opacity', settings.opacity);
-    if (updateUI) document.getElementById('opacity-slider').value = settings.opacity;
+    // 这两个函数现在会同时管主色调、侧边栏、正文框和导航栏
+    changeThemeColor(settings.color);
+    changeOpacity(settings.opacity);
+    
+    if (updateUI) {
+        document.getElementById('theme-color').value = settings.color;
+        document.getElementById('opacity-slider').value = settings.opacity;
+    }
 }
 
 // 打开/关闭面板
@@ -153,13 +149,37 @@ function toggleRain(checkbox) {
 }
 
 function changeThemeColor(color) {
-    tempSettings.color = color;
-    applySettings(tempSettings);
+    // 设置全局主题色
+    document.documentElement.style.setProperty('--accent-color', color);
+    
+    // 提取 RGB 数值
+    const r = parseInt(color.slice(1,3), 16);
+    const g = parseInt(color.slice(3,5), 16);
+    const b = parseInt(color.slice(5,7), 16);
+    
+    // 让导航栏背景使用这个颜色的半透明版，并跟随滑动条控制
+    const opacity = getComputedStyle(document.documentElement).getPropertyValue('--box-opacity').trim() || '0.75';
+    // 导航栏稍微降低一点透明度，让它看起来有层次
+    const navOpacity = Math.max(0.1, opacity * 0.3); 
+    
+    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${navOpacity})`);
+    
+    // 导航栏滑块的指示器颜色
+    const indicator = document.getElementById('nav-indicator');
+    if(indicator) indicator.style.background = `rgba(${r}, ${g}, ${b}, 0.25)`;
 }
 
 function changeOpacity(val) {
-    tempSettings.opacity = val;
-    applySettings(tempSettings);
+    document.documentElement.style.setProperty('--box-opacity', val);
+    
+    // 当拖动透明度时，顺便把导航栏的透明度也刷新一下
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
+    const r = parseInt(color.slice(1,3), 16);
+    const g = parseInt(color.slice(3,5), 16);
+    const b = parseInt(color.slice(5,7), 16);
+    const navOpacity = Math.max(0.1, val * 0.3);
+    
+    document.documentElement.style.setProperty('--nav-bg', `rgba(${r}, ${g}, ${b}, ${navOpacity})`);
 }
 
 // 底部按钮操作
