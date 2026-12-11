@@ -1,0 +1,14 @@
+{
+    "articles": [
+        {
+            "title": "测试用的文章",
+            "date": "2026-12-11",
+            "filename": "2026-12-11-测试用的文章.md",
+            "readTime": 1,
+            "imgSrc": null
+        }
+    ],
+    "art": [],
+    "games": [],
+    "others": []
+}
